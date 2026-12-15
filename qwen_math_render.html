@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM 数学回答渲染器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dfe4ea;
+      --primary: #315efb;
+      --primary-hover: #244bd6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 { margin: 0; font-size: 20px; font-weight: 650; }
+    .subtitle { margin-top: 4px; color: var(--muted); font-size: 13px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button {
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:hover { background: #f5f7fa; }
+    button.primary { border-color: var(--primary); background: var(--primary); color: #fff; }
+    button.primary:hover { background: var(--primary-hover); }
+    button:focus-visible, textarea:focus-visible { outline: 3px solid #315efb35; outline-offset: 1px; }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      height: calc(100vh - 82px);
+      min-height: 480px;
+      padding: 16px;
+    }
+
+    .pane {
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+    }
+
+    .pane-title {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      resize: none;
+      padding: 16px;
+      border: 0;
+      border-radius: 0 0 10px 10px;
+      background: #fff;
+      color: var(--text);
+      font: 14px/1.75 Consolas, "SFMono-Regular", "Microsoft YaHei", monospace;
+      tab-size: 4;
+    }
+
+    #preview {
+      flex: 1;
+      overflow: auto;
+      padding: 18px 22px 32px;
+      font-size: 16px;
+      line-height: 1.85;
+      overflow-wrap: anywhere;
+    }
+
+    #preview h1, #preview h2, #preview h3, #preview h4 {
+      margin: 1.25em 0 .55em;
+      line-height: 1.4;
+    }
+    #preview h1 { font-size: 1.65em; }
+    #preview h2 { font-size: 1.4em; }
+    #preview h3 { font-size: 1.18em; }
+    #preview p { margin: .75em 0; }
+    #preview ul, #preview ol { padding-left: 1.7em; }
+    #preview li { margin: .25em 0; }
+    #preview blockquote {
+      margin: 1em 0;
+      padding: .2em 1em;
+      border-left: 4px solid #c8d2fe;
+      background: #f8faff;
+      color: #4b5563;
+    }
+    #preview code {
+      padding: .12em .35em;
+      border-radius: 4px;
+      background: #f0f2f5;
+      font-family: Consolas, "SFMono-Regular", monospace;
+      font-size: .9em;
+    }
+    #preview pre {
+      overflow: auto;
+      padding: 14px;
+      border-radius: 7px;
+      background: #172033;
+      color: #edf2f7;
+      line-height: 1.6;
+    }
+    #preview pre code { padding: 0; background: transparent; color: inherit; }
+    #preview hr { margin: 1.5em 0; border: 0; border-top: 1px solid var(--border); }
+    #preview a { color: var(--primary); }
+    #preview .math-display { display: block; overflow-x: auto; overflow-y: hidden; margin: 1em 0; }
+    #preview .math-inline { white-space: nowrap; }
+    #preview mjx-container { max-width: 100%; }
+    #preview mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; }
+
+    .empty { color: #9ca3af; text-align: center; margin-top: 24vh; }
+    #status.error { color: #c2413b; }
+
+    @media (max-width: 800px) {
+      header { align-items: flex-start; padding: 14px 16px; }
+      .subtitle { display: none; }
+      main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: calc(100vh - 70px); padding: 10px; gap: 10px; }
+      #preview { padding: 14px 16px 24px; }
+    }
+  </style>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="mathjax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>LLM 数学回答渲染器</h1>
+      <div class="subtitle">支持 LaTeX 公式与常用 Markdown，公式由 MathJax 渲染</div>
+    </div>
+    <div class="toolbar">
+      <button id="example-btn" type="button">载入示例</button>
+      <button id="copy-btn" type="button">复制原文</button>
+      <button id="clear-btn" type="button">清空</button>
+      <button id="render-btn" class="primary" type="button">立即渲染</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="pane">
+      <div class="pane-title"><span>粘贴原文</span><span id="char-count">0 字符</span></div>
+      <textarea id="source" spellcheck="false" placeholder="在这里粘贴 LLM 的回答，例如：&#10;&#10;按角平分线计算，结果是 \\(AE=2CF\\)。&#10;&#10;\\[&#10;\\boxed{AE:CF=2:1}&#10;\\]"></textarea>
+    </section>
+    <section class="pane">
+      <div class="pane-title"><span>渲染结果</span><span id="status">等待输入</span></div>
+      <article id="preview"><div class="empty">在左侧粘贴内容，结果会自动显示在这里</div></article>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const source = document.getElementById('source');
+      const preview = document.getElementById('preview');
+      const status = document.getElementById('status');
+      const charCount = document.getElementById('char-count');
+      const mathJaxScript = document.getElementById('mathjax-script');
+      let renderTimer;
+      let typesetChain = Promise.resolve();
+      let mathJaxFailed = false;
+
+      const example = String.raw`按“数轴 \(x\) 平分 \(\angle BAC\)”理解，结论是：
+
+\[
+\boxed{AE:CF=2:1}
+\]
+
+## 几何推理
+
+设线段 \(AE\) 的长度为 \(L\)。因为 \(\triangle BAC\) 是等腰直角三角形，所以：
+
+\[
+\angle A=\angle C=45^\circ,\qquad AB=BC
+\]
+
+最终可得：
+
+\[
+CF=\frac12 L=\frac12 AE
+\]
+
+因此，**线段长度关系为 \(AE=2CF\)**。`;
+
+      function escapeHtml(value) {
+        return value.replace(/[&<>"']/g, char => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+      }
+
+      // 用私有区字符暂存公式和代码，避免 Markdown 处理公式中的 _、* 等符号。
+      function token(kind, index) {
+        return `\uE000${kind}${index}\uE001`;
+      }
+
+      function protectSource(text) {
+        const codeBlocks = [];
+        const inlineCodes = [];
+        const maths = [];
+
+        text = text.replace(/```([^\n`]*)\n?([\s\S]*?)```/g, (_, language, code) => {
+          const index = codeBlocks.push({ language: language.trim(), code: code.replace(/\n$/, '') }) - 1;
+          return token('C', index);
+        });
+
+        text = text.replace(/`([^`\n]+)`/g, (_, code) => {
+          const index = inlineCodes.push(code) - 1;
+          return token('I', index);
+        });
+
+        const mathPattern = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$\$([\s\S]+?)\$\$|(?<!\\)\$([^$\n]+?)(?<!\\)\$/g;
+        text = text.replace(mathPattern, (_, displayBracket, inlineBracket, displayDollar, inlineDollar) => {
+          const display = displayBracket !== undefined || displayDollar !== undefined;
+          const tex = display ? (displayBracket ?? displayDollar) : (inlineBracket ?? inlineDollar);
+          const index = maths.push({ tex, display }) - 1;
+          return token('M', index);
+        });
+
+        return { text, codeBlocks, inlineCodes, maths };
+      }
+
+      function renderInline(text, store) {
+        let html = escapeHtml(text);
+
+        // 链接只允许常见安全协议，原始 HTML 始终按文本处理。
+        html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g,
+          '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        html = html.replace(/\*\*([^*\n]+)\*\*|__([^_\n]+)__/g, (_, a, b) => `<strong>${a ?? b}</strong>`);
+        html = html.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+        html = html.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+
+        html = html.replace(/\uE000I(\d+)\uE001/g, (_, index) =>
+          `<code>${escapeHtml(store.inlineCodes[Number(index)])}</code>`);
+
+        html = html.replace(/\uE000M(\d+)\uE001/g, (_, index) => {
+          const math = store.maths[Number(index)];
+          const delimiter = math.display ? ['\\[', '\\]'] : ['\\(', '\\)'];
+          const className = math.display ? 'math math-display' : 'math math-inline';
+          return `<span class="${className}">${escapeHtml(delimiter[0] + math.tex + delimiter[1])}</span>`;
+        });
+
+        return html;
+      }
+
+      function markdownToHtml(text) {
+        const store = protectSource(text);
+        const lines = store.text.split('\n');
+        const output = [];
+        let paragraph = [];
+        let listType = null;
+
+        const flushParagraph = () => {
+          if (!paragraph.length) return;
+          output.push(`<p>${renderInline(paragraph.join('\n'), store).replace(/\n/g, '<br>')}</p>`);
+          paragraph = [];
+        };
+
+        const closeList = () => {
+          if (listType) output.push(`</${listType}>`);
+          listType = null;
+        };
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          const codeMatch = trimmed.match(/^\uE000C(\d+)\uE001$/);
+          const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+          const listMatch = trimmed.match(/^([-+*]|\d+[.)])\s+(.+)$/);
+
+          if (codeMatch) {
+            flushParagraph();
+            closeList();
+            const block = store.codeBlocks[Number(codeMatch[1])];
+            const languageClass = block.language && /^[\w#+.-]+$/.test(block.language)
+              ? ` class="language-${escapeHtml(block.language)}"` : '';
+            output.push(`<pre><code${languageClass}>${escapeHtml(block.code)}</code></pre>`);
+            continue;
+          }
+
+          if (!trimmed) {
+            flushParagraph();
+            closeList();
+            continue;
+          }
+
+          if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+            flushParagraph();
+            closeList();
+            output.push('<hr>');
+            continue;
+          }
+
+          if (headingMatch) {
+            flushParagraph();
+            closeList();
+            const level = headingMatch[1].length;
+            output.push(`<h${level}>${renderInline(headingMatch[2], store)}</h${level}>`);
+            continue;
+          }
+
+          if (listMatch) {
+            flushParagraph();
+            const type = /^\d/.test(listMatch[1]) ? 'ol' : 'ul';
+            if (listType && listType !== type) closeList();
+            if (!listType) {
+              listType = type;
+              output.push(`<${type}>`);
+            }
+            output.push(`<li>${renderInline(listMatch[2], store)}</li>`);
+            continue;
+          }
+
+          if (trimmed.startsWith('&gt;') || trimmed.startsWith('>')) {
+            flushParagraph();
+            closeList();
+            output.push(`<blockquote>${renderInline(trimmed.replace(/^>\s?/, ''), store)}</blockquote>`);
+            continue;
+          }
+
+          closeList();
+          paragraph.push(trimmed);
+        }
+
+        flushParagraph();
+        closeList();
+        return output.join('\n');
+      }
+
+      function typesetPreview() {
+        if (mathJaxFailed) return;
+        typesetChain = typesetChain.then(async () => {
+          if (!window.MathJax.startup) return;
+          await window.MathJax.startup.promise;
+          window.MathJax.typesetClear([preview]);
+          await window.MathJax.typesetPromise([preview]);
+        }).catch(error => {
+          console.error('MathJax 渲染失败：', error);
+          status.textContent = '公式渲染失败';
+          status.className = 'error';
+        });
+      }
+
+      function render() {
+        const text = source.value.replace(/\r\n?/g, '\n');
+        charCount.textContent = `${source.value.length} 字符`;
+
+        if (!text.trim()) {
+          preview.innerHTML = '<div class="empty">在左侧粘贴内容，结果会自动显示在这里</div>';
+          status.textContent = '等待输入';
+          status.className = '';
+          return;
+        }
+
+        preview.innerHTML = markdownToHtml(text);
+        status.textContent = mathJaxFailed ? '公式引擎未加载' : '已渲染';
+        status.className = mathJaxFailed ? 'error' : '';
+        typesetPreview();
+      }
+
+      function scheduleRender() {
+        clearTimeout(renderTimer);
+        charCount.textContent = `${source.value.length} 字符`;
+        renderTimer = setTimeout(render, 250);
+      }
+
+      source.addEventListener('input', scheduleRender);
+      document.getElementById('render-btn').addEventListener('click', render);
+      document.getElementById('example-btn').addEventListener('click', () => {
+        source.value = example;
+        render();
+        source.focus();
+      });
+      document.getElementById('clear-btn').addEventListener('click', () => {
+        source.value = '';
+        render();
+        source.focus();
+      });
+      document.getElementById('copy-btn').addEventListener('click', async () => {
+        if (!source.value) return;
+        try {
+          await navigator.clipboard.writeText(source.value);
+          status.textContent = '原文已复制';
+        } catch {
+          source.select();
+          status.textContent = '请按 Ctrl+C 复制';
+        }
+      });
+      mathJaxScript.addEventListener('error', () => {
+        mathJaxFailed = true;
+        status.textContent = '公式引擎加载失败，请联网后刷新';
+        status.className = 'error';
+      });
+    })();
+  </script>
+</body>
+</html>
