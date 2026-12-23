@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五千年长歌 · 一首诗串起中国史</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#d8b56a; --gold-hi:#f4d99a; --ink:#0b0a0d; --paper:#efe6d5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:var(--ink);
+    font-family:"Noto Serif SC","Songti SC","SimSun",serif;color:var(--paper);
+    -webkit-font-smoothing:antialiased}
+  canvas.bg{position:fixed;inset:0;z-index:0;display:block}
+  canvas.fx{position:fixed;inset:0;z-index:1;pointer-events:none;display:block}
+  #deck{position:fixed;inset:0;z-index:2}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2.2vh;padding:4vh 6vw;
+    opacity:0;visibility:hidden;transform:translateY(14px);
+    transition:opacity .7s ease,transform .7s ease,visibility .7s}
+  .slide.on{opacity:1;visibility:visible;transform:none}
+  .era{font-size:1.6vh;letter-spacing:.55em;color:var(--gold);
+    border:1px solid rgba(216,181,106,.45);padding:.6em 1.6em;border-radius:2px;
+    text-indent:.55em}
+  .era small{color:rgba(239,230,213,.55);letter-spacing:.2em;margin-left:1.2em}
+  h1{font-family:"ZCOOL XiaoWei","Noto Serif SC",serif;font-weight:900;
+    font-size:8vh;letter-spacing:.12em;color:var(--gold-hi);text-shadow:0 0 30px rgba(216,181,106,.25)}
+  .poem{font-size:clamp(18px,3.4vh,34px);line-height:1.9;text-align:center;
+    letter-spacing:.14em;font-weight:600;max-width:78ch}
+  .poem .hl{color:var(--gold-hi)}
+  .poem::before,.poem::after{content:"";display:block}
+  .fig{width:min(72vw,760px);height:auto;opacity:.95;
+    filter:drop-shadow(0 0 22px rgba(216,181,106,.12))}
+  .caption{font-size:1.7vh;color:rgba(239,230,213,.5);letter-spacing:.25em}
+  .rule{width:min(46vw,520px);height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  /* HUD */
+  #hud{position:fixed;inset:0;pointer-events:none;z-index:5;
+    display:flex;flex-direction:column;justify-content:space-between}
+  #hud .top{padding:2.2vh 3vw;display:flex;justify-content:space-between;align-items:center;
+    font-size:1.6vh;color:rgba(239,230,213,.45);letter-spacing:.2em;pointer-events:auto}
+  #hud .bottom{padding:2.2vh 3vw;display:flex;justify-content:center;align-items:center;gap:2vw}
+  .btn{pointer-events:auto;cursor:pointer;user-select:none;
+    border:1px solid rgba(216,181,106,.5);color:var(--gold);background:rgba(11,10,13,.4);
+    padding:.5em 1.1em;font-size:2vh;border-radius:2px;letter-spacing:.1em;
+    font-family:inherit;transition:background .25s}
+  .btn:hover{background:rgba(216,181,106,.15)}
+  #page{font-size:1.7vh;color:rgba(239,230,213,.5);letter-spacing:.2em}
+  #bar{position:fixed;bottom:0;left:0;height:.5vh;background:linear-gradient(90deg,var(--gold),var(--gold-hi));
+    width:0;z-index:6;transition:width .7s ease}
+  .hint{font-size:1.6vh;color:rgba(239,230,213,.35);letter-spacing:.2em}
+  @media (max-width:760px){
+    .fig{width:92vw}
+    .poem{letter-spacing:.06em}
+    .era{letter-spacing:.3em}
+  }
+</style>
+</head>
+<body>
+<canvas class="bg" id="bg"></canvas>
+<canvas class="fx" id="fx"></canvas>
+
+<div id="deck">
+
+  <!-- 0 · 封面 -->
+  <section class="slide" data-fx="stars" data-tint="0.85,0.68,0.35" data-ink="0.9">
+    <div class="era">五千年长歌</div>
+    <h1>一首诗，渡过五千年的浪</h1>
+    <div class="rule"></div>
+    <div class="poem">
+      从迷雾里，第一簇火燃起——<br>
+      黄帝在旷野植下农田，<br>
+      仓颉的字，在龟甲上开口；<br>
+      尧与舜，把光交给光。
+    </div>
+    <div class="caption">按 → 键 / 点击翻页 · 从传说起笔</div>
+  </section>
+
+  <!-- 1 · 夏 -->
+  <section class="slide" data-fx="rain" data-tint="0.42,0.52,0.62" data-ink="0.7">
+    <div class="era">夏 <small>约前 2070 — 前 1600</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="洪水与群山">
+      <path d="M0,340 L120,150 L220,260 L330,90 L450,250 L560,120 L680,260 L800,180 L800,340 Z"
+        fill="none" stroke="#d8b56a" stroke-width="2.5" opacity=".8"/>
+      <path d="M0,300 q40,-18 80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0"
+        fill="none" stroke="#7d94a0" stroke-width="3" opacity=".9"/>
+      <path d="M0,315 q40,-18 80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0 t80,0"
+        fill="none" stroke="#55707e" stroke-width="3" opacity=".7"/>
+      <path d="M395,250 q10,-40 30,-30 q-14,30 6,44" fill="none" stroke="#f4d99a" stroke-width="2"/>
+      <circle cx="400" cy="60" r="26" fill="none" stroke="#f4d99a" stroke-width="2" opacity=".5"/>
+    </svg>
+    <div class="poem">
+      禹把洪水导成路，而不是墙，<br>
+      九州定贡，<span class="hl">夏从此开始</span>——<br>
+      这片土地，自此有了朝代。
+    </div>
+    <div class="caption">治水 · 青铜初鸣 · Canvas 雨幕之下</div>
+  </section>
+
+  <!-- 2 · 商 -->
+  <section class="slide" data-fx="ink" data-tint="0.72,0.52,0.30" data-ink="0.7">
+    <div class="era">商 <small>约前 1600 — 前 1046</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="司母戊鼎与甲骨">
+      <g stroke="#d8b56a" fill="none" stroke-width="3">
+        <path d="M300,120 h200 v110 q0,30 -30,30 h-140 q-30,0 -30,-30 Z"/>
+        <path d="M310,90 v-40 h30 v40 M460,90 v-40 h30 v40"/>
+        <path d="M330,260 v40 M400,260 v40 M470,260 v40"/>
+      </g>
+      <path d="M355,150 l40,60 l-30,20 M430,140 l20,70 M500,160 l-30,50"
+        stroke="#f4d99a" stroke-width="1.6" fill="none" opacity=".7"/>
+      <g stroke="#7d94a0" stroke-width="1.4" fill="none" opacity=".8">
+        <path d="M90,80 h60 v120 h-60 Z M105,95 l30,40 M105,135 l30,40 M120,160 l0,30"/>
+        <path d="M650,90 h50 v110 h-50 Z M662,105 l26,36 M662,145 l26,36"/>
+      </g>
+      <circle cx="400" cy="40" r="4" fill="#f4d99a"/>
+    </svg>
+    <div class="poem">
+      甲骨问吉凶，龟壳说话，<br>
+      <span class="hl">司母戊鼎</span>举起天的重量；<br>
+      钟鼎文里，刻着最早的历史。
+    </div>
+    <div class="caption">青铜时代 · 甲骨文 · 墨韵漂染</div>
+  </section>
+
+  <!-- 3 · 西周 -->
+  <section class="slide" data-fx="stars" data-tint="0.60,0.55,0.40" data-ink="0.6">
+    <div class="era">西周 <small>前 1046 — 前 771</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="编钟与礼">
+      <g stroke="#d8b56a" fill="none" stroke-width="2.5">
+        <path d="M250,60 v40 M400,60 v40 M550,60 v40"/>
+        <path d="M220,100 q30,10 60,0 q10,60 0,110 q-30,14 -60,0 q-10,-50 0,-110 Z"/>
+        <path d="M370,100 q30,10 60,0 q12,70 0,130 q-30,16 -60,0 q-12,-60 0,-130 Z"/>
+        <path d="M520,100 q30,10 60,0 q10,60 0,110 q-30,14 -60,0 q-10,-50 0,-110 Z"/>
+      </g>
+      <path d="M0,300 h800" stroke="#7d94a0" stroke-width="1.5" opacity=".4"/>
+      <text x="400" y="330" text-anchor="middle" fill="#f4d99a" font-size="20" letter-spacing="8" opacity=".6">礼 乐 昭 天 下</text>
+    </svg>
+    <div class="poem">
+      《诗经》唱开，四言绵长，<br>
+      礼乐在<span class="hl">西周</span>成形；<br>
+      封邦建国，宗族与国，一体相连。
+    </div>
+    <div class="caption">编钟 · 分封 · 礼乐文明</div>
+  </section>
+
+  <!-- 4 · 春秋战国 -->
+  <section class="slide" data-fx="sparks" data-tint="0.75,0.45,0.28" data-ink="0.8">
+    <div class="era">春秋战国 <small>前 770 — 前 221</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="简牍与百家">
+      <g stroke="#d8b56a" stroke-width="2" fill="none">
+        <rect x="150" y="70" width="26" height="200"/><rect x="190" y="70" width="26" height="200"/>
+        <rect x="230" y="70" width="26" height="200"/><rect x="270" y="70" width="26" height="200"/>
+      </g>
+      <g stroke="#f4d99a" stroke-width="1.3" opacity=".75">
+        <path d="M157,90 v160 M197,90 v160 M237,90 v160 M277,90 v160"/>
+        <path d="M160,100 h12 M200,120 h12 M240,140 h12 M280,160 h12"/>
+      </g>
+      <path d="M560,240 q30,-70 60,-30 q20,40 60,10 q30,-40 60,-10" stroke="#d8b56a" stroke-width="2.5" fill="none"/>
+      <circle cx="590" cy="90" r="18" fill="none" stroke="#f4d99a" stroke-width="2"/>
+      <path d="M560,150 q30,-24 60,0 M580,170 q20,20 40,0" stroke="#7d94a0" stroke-width="2" fill="none"/>
+      <text x="400" y="330" text-anchor="middle" fill="#f4d99a" font-size="20" letter-spacing="8" opacity=".6">儒 法 道 墨 · 百 家 争 鸣</text>
+    </svg>
+    <div class="poem">
+      大乱的钟，在春秋裂响，<br>
+      战国的灯，百家争鸣：<br>
+      孔、墨、名、法、阴阳——<br>
+      竹简之上，天下走宽了。
+    </div>
+    <div class="caption">诸子散文 · 简牍 · 星火跃动</div>
+  </section>
+
+  <!-- 5 · 秦 -->
+  <section class="slide" data-fx="sparks" data-tint="0.80,0.30,0.20" data-ink="0.9">
+    <div class="era">秦 <small>前 221 — 前 207</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="长城与统一">
+      <path d="M0,300 L90,210 L200,270 L310,190 L430,260 L540,180 L660,250 L800,200 L800,340 L0,340 Z"
+        fill="rgba(216,181,106,.08)" stroke="#d8b56a" stroke-width="2.5"/>
+      <path d="M0,240 L60,180 L60,240 M120,220 h60 v-40 h30 v40 h60 v-40 h30 v40 h60 v-40 h30 v40 h60 v-40 h30 v40 h60 v-40 h30 v40 h60"
+        fill="none" stroke="#f4d99a" stroke-width="3"/>
+      <circle cx="620" cy="70" r="34" fill="none" stroke="#f4d99a" stroke-width="2.5" opacity=".85"/>
+      <circle cx="620" cy="70" r="20" fill="rgba(244,217,154,.25)" stroke="none"/>
+      <text x="400" y="330" text-anchor="middle" fill="#f4d99a" font-size="20" letter-spacing="8" opacity=".6">车 同 轨 · 书 同 文 · 度 同 量</text>
+    </svg>
+    <div class="poem">
+      秦扫七雄，天下一，<br>
+      车同轨、书同文、度同量；<br>
+      <span class="hl">长城</span>缝合了天与地——<br>
+      焚书，却烧不尽学问的火。
+    </div>
+    <div class="caption">大一统 · 长城 · 郡县天下</div>
+  </section>
+
+  <!-- 6 · 汉 -->
+  <section class="slide" data-fx="sparks" data-tint="0.70,0.55,0.30" data-ink="0.8">
+    <div class="era">汉 <small>前 202 — 220</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="丝绸之路">
+      <path id="silk" d="M60,260 q180,-140 380,-90 t320,-40" fill="none" stroke="#f4d99a"
+        stroke-width="3" stroke-dasharray="14 10" class="route"/>
+      <circle cx="60" cy="260" r="10" fill="#d8b56a"/>
+      <circle cx="760" cy="130" r="10" fill="#d8b56a"/>
+      <g stroke="#7d94a0" fill="none" stroke-width="2">
+        <path d="M150,300 q20,-30 40,0 M170,285 v25 M160,285 q10,-14 20,0"/>
+        <path d="M430,300 q20,-30 40,0 M450,285 v25 M440,285 q10,-14 20,0"/>
+      </g>
+      <text x="400" y="40" text-anchor="middle" fill="#f4d99a" font-size="22" letter-spacing="10" opacity=".8">丝 绸 之 路</text>
+      <text x="400" y="330" text-anchor="middle" fill="#f4d99a" font-size="18" letter-spacing="6" opacity=".55">张骞的杖 · 蔡伦的纸 · 史记三千年</text>
+    </svg>
+    <div class="poem">
+      汉把车马向西送，<br>
+      <span class="hl">张骞的杖</span>敲响了丝绸之路；<br>
+      蔡伦的纸，驮起了文字；<br>
+      史记写下三千年——汉人、汉语、汉字。
+    </div>
+    <div class="caption">凿空西域 · 造纸 · 史官之父</div>
+  </section>
+
+  <!-- 7 · 三国两晋南北朝 -->
+  <section class="slide" data-fx="ink" data-tint="0.45,0.50,0.65" data-ink="0.7">
+    <div class="era">三国两晋南北朝 <small>220 — 589</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="三分与鹤">
+      <circle cx="400" cy="130" r="90" fill="none" stroke="#f4d99a" stroke-width="2.5"/>
+      <path d="M400,130 L400,40 M400,130 L478,175 M400,130 L322,175" stroke="#d8b56a" stroke-width="2.5"/>
+      <path d="M330,130 A90,90 0 0 1 400,40" fill="rgba(216,181,106,.18)" stroke="none"/>
+      <path d="M560,290 q10,-40 30,-24 q6,-36 26,-20 l10,4 q-10,30 -36,44 Z
+               M596,250 q14,-26 34,-10 q-12,22 -30,18"
+        fill="none" stroke="#d8b56a" stroke-width="2.5"/>
+      <path d="M0,320 q200,-30 400,0 t400,-20" fill="none" stroke="#7d94a0" stroke-width="2" opacity=".5"/>
+      <text x="400" y="30" text-anchor="middle" fill="#f4d99a" font-size="18" letter-spacing="6" opacity=".6">王 羲 之 · 兰 亭 序</text>
+    </svg>
+    <div class="poem">
+      三国的月，三分天下，<br>
+      两晋听风鹤；<br>
+      王羲之落笔，<span class="hl">书圣</span>无言；<br>
+      南朝的寺，藏在楼的雾里。
+    </div>
+    <div class="caption">分裂与融合 · 书法自觉 · 佛像入中原</div>
+  </section>
+
+  <!-- 8 · 隋唐 -->
+  <section class="slide" data-fx="stars" data-tint="0.78,0.62,0.30" data-ink="0.85">
+    <div class="era">隋唐 <small>581 — 907</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="运河与长安">
+      <path d="M60,300 q200,-160 420,-90 t260,-60" fill="none" stroke="#7d94a0" stroke-width="4"/>
+      <path d="M300,255 q24,-10 48,0 l-6,-16 h-36 Z M312,239 v-20 M336,239 v-20" fill="#d8b56a" stroke="none"/>
+      <circle cx="180" cy="80" r="30" fill="rgba(244,217,154,.3)" stroke="#f4d99a" stroke-width="2"/>
+      <circle cx="620" cy="70" r="22" fill="rgba(244,217,154,.3)" stroke="#f4d99a" stroke-width="2"/>
+      <path d="M360,320 l30,-50 l30,50 M420,320 l30,-64 l30,64 M480,320 l24,-44 l24,44"
+        fill="none" stroke="#d8b56a" stroke-width="2.5"/>
+      <text x="400" y="40" text-anchor="middle" fill="#f4d99a" font-size="20" letter-spacing="8" opacity=".7">大 运 河 · 长 安 月</text>
+    </svg>
+    <div class="poem">
+      隋开一条河，贯通南北，<br>
+      唐点亮<span class="hl">两个月亮</span>；<br>
+      长安的市集，万国来；<br>
+      李杜的诗，传到天涯。
+    </div>
+    <div class="caption">运河 · 诗顶 · 万国来朝</div>
+  </section>
+
+  <!-- 9 · 宋 -->
+  <section class="slide" data-fx="sparks" data-tint="0.55,0.62,0.45" data-ink="0.75">
+    <div class="era">宋 <small>960 — 1279</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="指南针与灯火">
+      <circle cx="260" cy="150" r="80" fill="none" stroke="#d8b56a" stroke-width="2.5"/>
+      <circle cx="260" cy="150" r="58" fill="none" stroke="#f4d99a" stroke-width="1.6" stroke-dasharray="4 6"/>
+      <path d="M260,150 l56,-38 l-14,44 Z M260,150 l-56,38 l14,-44 Z" fill="#f4d99a"/>
+      <text x="260" y="260" text-anchor="middle" fill="#f4d99a" font-size="16" letter-spacing="4">司 南</text>
+      <g stroke="#d8b56a" fill="none" stroke-width="2">
+        <path d="M560,120 q26,-20 52,0 l0,70 q-26,18 -52,0 Z"/>
+        <path d="M560,120 h52 M560,190 h52 M586,120 v70"/>
+      </g>
+      <circle cx="586" cy="155" r="12" fill="rgba(244,217,154,.35)"/>
+      <path d="M0,300 h800" stroke="#7d94a0" stroke-width="1.5" opacity=".4"/>
+      <text x="400" y="330" text-anchor="middle" fill="#f4d99a" font-size="18" letter-spacing="6" opacity=".6">活 字 · 火 药 · 交 子</text>
+    </svg>
+    <div class="poem">
+      宋，把银子与纸搬动，<br>
+      指南针找到了南；<br>
+      开封、杭州，灯火如白昼——<br>
+      <span class="hl">梦溪笔谈</span>，世界聪明。
+    </div>
+    <div class="caption">经济革命 · 科技高峰 · 瓦子勾栏</div>
+  </section>
+
+  <!-- 10 · 元 -->
+  <section class="slide" data-fx="stars" data-tint="0.62,0.48,0.34" data-ink="0.8">
+    <div class="era">元 <small>1271 — 1368</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="草原与驿路">
+      <path d="M0,300 q120,-24 240,0 t240,0 t240,0 q60,-10 80,0" fill="none" stroke="#7d94a0" stroke-width="3"/>
+      <path d="M420,240 q18,-30 44,-14 q8,-24 30,-14 l26,10 q-8,26 -34,30 l-10,24 l-8,-22
+               q-20,2 -26,-12 Z M470,214 l16,-30 M486,184 q10,-8 18,2"
+        fill="none" stroke="#d8b56a" stroke-width="3"/>
+      <path d="M120,120 h560 M120,120 l30,-24 M680,120 l-30,-24" stroke="#f4d99a" stroke-width="2" fill="none"/>
+      <text x="400" y="40" text-anchor="middle" fill="#f4d99a" font-size="20" letter-spacing="8" opacity=".7">站 赤 · 驿 路 · 一 统</text>
+      <text x="400" y="330" text-anchor="middle" fill="#f4d99a" font-size="18" letter-spacing="6" opacity=".55">关汉卿的歌 · 从海到草原</text>
+    </svg>
+    <div class="poem">
+      元的马蹄，踏遍整块大地，<br>
+      关汉卿的戏，唱出悲与欢；<br>
+      一个帝国，<span class="hl">从海到草原</span>。
+    </div>
+    <div class="caption">世界帝国 · 元曲 · 驿传万里</div>
+  </section>
+
+  <!-- 11 · 明 -->
+  <section class="slide" data-fx="sparks" data-tint="0.76,0.42,0.24" data-ink="0.85">
+    <div class="era">明 <small>1368 — 1644</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="宝船与城墙">
+      <path d="M120,240 q140,26 280,0 l-20,-40 h-240 Z" fill="none" stroke="#d8b56a" stroke-width="3"/>
+      <path d="M240,200 v-90 M240,110 q40,10 40,50 q-40,10 -40,-50 Z" fill="rgba(216,181,106,.15)" stroke="#d8b56a" stroke-width="2.5"/>
+      <path d="M300,200 v-60 M300,140 q26,8 26,36 q-26,8 -26,-36 Z" fill="rgba(216,181,106,.15)" stroke="#d8b56a" stroke-width="2.5"/>
+      <path d="M520,300 h240 v-60 h-20 v-20 h-20 v20 h-20 v-20 h-20 v20 h-20 v-20 h-20 v20 h-20 v-20 h-20 v20 h-20 v-20 h-20 v20 Z"
+        fill="none" stroke="#f4d99a" stroke-width="2.5"/>
+      <path d="M0,300 h800" stroke="#7d94a0" stroke-width="1.5" opacity=".4"/>
+      <text x="400" y="330" text-anchor="middle" fill="#f4d99a" font-size="18" letter-spacing="6" opacity=".6">七 下 东 洋 · 城 垣 重 筑</text>
+    </svg>
+    <div class="poem">
+      明，钉住了两端：<br>
+      郑和的宝船，<span class="hl">七下东洋</span>；<br>
+      长城，以砖石重砌；<br>
+      北京十八里，宫阙入天。
+    </div>
+    <div class="caption">下西洋 · 一条鞭法 · 京营燕王</div>
+  </section>
+
+  <!-- 12 · 清 -->
+  <section class="slide" data-fx="ink" data-tint="0.55,0.35,0.22" data-ink="1.0">
+    <div class="era">清 <small>1644 — 1912</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="盛世与残照">
+      <path d="M300,320 v-80 h40 v-30 h60 v30 h40 v80 M340,240 v80 M440,240 v80"
+        fill="none" stroke="#d8b56a" stroke-width="2.5"/>
+      <path d="M260,210 q140,-40 280,0 M280,210 q120,-30 240,0" fill="none" stroke="#f4d99a" stroke-width="2"/>
+      <path d="M620,120 q20,-40 40,-10 q-6,-44 30,-20 q10,30 -10,44 q24,20 8,40"
+        fill="none" stroke="#a05252" stroke-width="3" opacity=".8"/>
+      <circle cx="160" cy="80" r="26" fill="rgba(244,217,154,.25)" stroke="#f4d99a" stroke-width="2"/>
+      <text x="400" y="30" text-anchor="middle" fill="#f4d99a" font-size="20" letter-spacing="8" opacity=".7">康 雍 乾 · 盛世 残 照</text>
+    </svg>
+    <div class="poem">
+      康雍乾的粮仓满，<br>
+      却，铁的火挡不住一梦；<br>
+      圆明园的烟，<span class="hl">苦涩地</span>记进史书。
+    </div>
+    <div class="caption">盛世 · 闭关 · 三百年之变</div>
+  </section>
+
+  <!-- 13 · 近代 -->
+  <section class="slide" data-fx="sparks" data-tint="0.40,0.60,0.70" data-ink="0.85">
+    <div class="era">近代 — 今 <small>1840 — 今</small></div>
+    <svg class="fig" viewBox="0 0 800 340" aria-label="天际线">
+      <g fill="none" stroke="#d8b56a" stroke-width="2">
+        <path d="M40,300 v-70 h40 v70 M120,300 v-110 h50 v110 M210,300 v-80 h36 v80
+                 M286,300 v-140 h60 v140 M386,300 v-90 h40 v90 M466,300 v-160 h56 v160
+                 M566,300 v-100 h44 v100 M646,300 v-130 h60 v130 M746,300 v-60 h30 v60"/>
+      </g>
+      <g fill="#f4d99a" opacity=".85">
+        <circle cx="145" cy="220" r="3"/><circle cx="316" cy="190" r="3"/>
+        <circle cx="494" cy="170" r="3"/><circle cx="676" cy="200" r="3"/>
+        <circle cx="30" cy="260" r="2.5"/><circle cx="410" cy="240" r="2.5"/>
+      </g>
+      <path d="M0,300 h800" stroke="#7d94a0" stroke-width="2"/>
+      <text x="400" y="330" text-anchor="middle" fill="#f4d99a" font-size="18" letter-spacing="6" opacity=".6">灯 火 · 照 见 五 千 年</text>
+    </svg>
+    <div class="poem">
+      一八四〇，炮船撕开寂静，<br>
+      变法、革命，敲响新纪元；<br>
+      今天的灯火，照亮五千年——<br>
+      一首诗在此收束，<span class="hl">历史不收</span>。
+    </div>
+    <div class="caption">坚船利炮 · 新文化 · 灯火不灭</div>
+  </section>
+
+  <!-- 14 · 尾声 -->
+  <section class="slide" data-fx="ink" data-tint="0.85,0.70,0.38" data-ink="1.0">
+    <div class="era">尾 声</div>
+    <svg class="fig" viewBox="0 0 800 200" aria-label="卷轴">
+      <path d="M80,100 q120,-60 320,0 t320,-30" fill="none" stroke="#f4d99a" stroke-width="3"/>
+      <circle cx="80" cy="100" r="14" fill="none" stroke="#d8b56a" stroke-width="2.5"/>
+      <circle cx="720" cy="70" r="14" fill="none" stroke="#d8b56a" stroke-width="2.5"/>
+      <text x="400" y="170" text-anchor="middle" fill="#d8b56a" font-size="22" letter-spacing="10">诗 尽 · 史 不 尽</text>
+    </svg>
+    <div class="poem">
+      一首诗是一条船，渡过五千年的浪；<br>
+      放下诗，回头看——<br>
+      <span class="hl">山河仍在。</span>
+    </div>
+    <div class="hint">← 可回看任何一页 · 敬五千年</div>
+  </section>
+
+</div>
+
+<div id="hud">
+  <div class="top">
+    <span>五千年长歌 · 诗史演示</span>
+    <span class="hint">← → / 空格 翻页</span>
+  </div>
+  <div class="bottom">
+    <button class="btn" id="prev">‹ 上一段</button>
+    <span id="page">1 / 15</span>
+    <button class="btn" id="next">下一段 ›</button>
+  </div>
+</div>
+<div id="bar"></div>
+
+<script>
+"use strict";
+/* ============ 幻灯片管理 ============ */
+const slides=[...document.querySelectorAll(".slide")];
+let cur=0;
+const page=document.getElementById("page"),bar=document.getElementById("bar");
+const fxCanvas=document.getElementById("fx");
+const fx=fxCanvas.getContext("2d");
+
+function show(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  if(i===cur&&slides[cur].classList.contains("on"))return;
+  slides.forEach((s,k)=>s.classList.toggle("on",k===i));
+  cur=i;
+  page.textContent=(i+1)+" / "+slides.length;
+  bar.style.width=((i+1)/slides.length*100)+"%";
+  startFx(slides[i].dataset.fx);
+  setTint(slides[i].dataset.tint);
+  setInk(+slides[i].dataset.ink);
+}
+function next(){show(cur+1)} function prev(){show(cur-1)}
+document.getElementById("next").onclick=next;
+document.getElementById("prev").onclick=prev;
+addEventListener("keydown",e=>{
+  if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown")next();
+  else if(e.key==="ArrowLeft"||e.key==="PageUp")prev();
+  else if(e.key==="Home")show(0); else if(e.key==="End")show(slides.length-1);
+});
+/* 触摸滑动 */
+let tx=null;
+addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener("touchend",e=>{
+  if(tx===null)return;
+  const dx=e.changedTouches[0].clientX-tx; tx=null;
+  if(Math.abs(dx)>50) dx<0?next():prev();
+});
+
+/* ============ 尺寸 ============ */
+function resize(){
+  const w=innerWidth,h=innerHeight;
+  for(const c of [bgCanvas,fxCanvas]){c.width=w;c.height=h;}
+  if(gl)gl.viewport(0,0,w,h);
+}
+let bgCanvas=document.getElementById("bg");
+
+/* ============ Canvas 特效层 ============ */
+let fxMode="none",parts=[];
+function startFx(mode){
+  fxMode=mode;parts=[];
+  const w=fxCanvas.width,h=fxCanvas.height;
+  if(mode==="rain"){
+    for(let i=0;i<160;i++)parts.push({x:Math.random()*w,y:Math.random()*h,
+      len:14+Math.random()*26,v:340+Math.random()*260});
+  }else if(mode==="sparks"){
+    for(let i=0;i<90;i++)parts.push({x:Math.random()*w,y:Math.random()*h,
+      r:1+Math.random()*2.4,vx:(Math.random()-.5)*40,vy:-20-Math.random()*50,
+      a:Math.random()*Math.PI*2,life:1+Math.random()*3});
+  }else if(mode==="stars"){
+    for(let i=0;i<130;i++)parts.push({x:Math.random()*w,y:Math.random()*h,
+      r:.6+Math.random()*1.8,p:Math.random()*Math.PI*2,s:.4+Math.random()*1.2});
+  }else if(mode==="ink"){
+    for(let i=0;i<7;i++)parts.push({x:Math.random()*w,y:Math.random()*h,
+      r:80+Math.random()*160,vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*18,a:.05+Math.random()*.08});
+  }
+}
+function drawFx(t,dt){
+  const w=fxCanvas.width,h=fxCanvas.height;
+  fx.clearRect(0,0,w,h);
+  if(fxMode==="rain"){
+    fx.strokeStyle="rgba(125,148,160,.55)";fx.lineWidth=1.4;
+    for(const p of parts){
+      p.y+=p.v*dt;p.x-=p.v*dt*.18;
+      if(p.y>h+30){p.y=-30-Math.random()*60;p.x=Math.random()*w;}
+      if(p.x<-40)p.x=w+20;
+      fx.beginPath();fx.moveTo(p.x,p.y);fx.lineTo(p.x+p.len*.18,p.y+p.len);fx.stroke();
+    }
+  }else if(fxMode==="sparks"){
+    for(const p of parts){
+      p.a+=dt*1.4;p.x+=p.vx*dt+Math.sin(p.a)*12*dt;p.y+=p.vy*dt;
+      p.life-=dt*.25;
+      if(p.life<=0||p.y<-20){p.x=Math.random()*w;p.y=h+Math.random()*40;
+        p.vx=(Math.random()-.5)*40;p.vy=-20-Math.random()*50;p.life=1+Math.random()*3;}
+      const al=Math.min(1,p.life)*.8;
+      fx.beginPath();fx.arc(p.x,p.y,p.r,0,7);
+      fx.fillStyle=`rgba(244,217,154,${al})`;fx.fill();
+      fx.beginPath();fx.arc(p.x,p.y,p.r*2.6,0,7);
+      fx.fillStyle=`rgba(216,181,106,${al*.12})`;fx.fill();
+    }
+  }else if(fxMode==="stars"){
+    for(const p of parts){
+      const tw=.5+.5*Math.sin(t*p.s+p.p);
+      fx.beginPath();fx.arc(p.x,p.y,p.r*(0.6+tw*.6),0,7);
+      fx.fillStyle=`rgba(239,230,213,${.15+tw*.55})`;fx.fill();
+    }
+  }else if(fxMode==="ink"){
+    for(const p of parts){
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      if(p.x<-p.r)p.x=w+p.r; if(p.x>w+p.r)p.x=-p.r;
+      if(p.y<-p.r)p.y=h+p.r; if(p.y>h+p.r)p.y=-p.r;
+      const g=fx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+      g.addColorStop(0,`rgba(216,181,106,${p.a})`);
+      g.addColorStop(1,"rgba(216,181,106,0)");
+      fx.fillStyle=g;fx.beginPath();fx.arc(p.x,p.y,p.r,0,7);fx.fill();
+    }
+  }
+}
+
+/* ============ WebGL 水墨背景 ============ */
+const VERT=`attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+const FRAG=`
+precision mediump float;
+uniform float u_t;uniform vec2 u_res;uniform vec3 u_tint;uniform float u_ink;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+             mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;
+  for(int i=0;i<5;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_res;
+  vec2 p=uv*3.2+vec2(u_t*.06,u_t*.04);
+  float n=fbm(p+fbm(p+u_t*.03));
+  float m=fbm(p*1.7-vec2(u_t*.02,0.));
+  vec3 base=vec3(.043,.039,.051);
+  vec3 ink=mix(base,u_tint,clamp(n*m*1.6,0.,1.)*u_ink);
+  ink+=vec3(.03)*smoothstep(.35,.75,n);
+  float d=distance(uv,vec2(.5,.45));
+  ink*=.55+.85*smoothstep(.95,.15,d);
+  gl_FragColor=vec4(ink,1.);
+}`;
+let gl=null,prog=null,uT,uRes,uTint,uInk,tint=[.85,.68,.35],tintT=[.85,.68,.35],ink=1,inkT=1;
+function initGL(){
+  try{
+    gl=bgCanvas.getContext("webgl",{antialias:false});
+    if(!gl)throw 0;
+    function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+    prog=gl.createProgram();
+    gl.attachShader(prog,sh(gl.VERTEX_SHADER,VERT));
+    gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FRAG));
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    const buf=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(prog,"a");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    uT=gl.getUniformLocation(prog,"u_t");uRes=gl.getUniformLocation(prog,"u_res");
+    uTint=gl.getUniformLocation(prog,"u_tint");uInk=gl.getUniformLocation(prog,"u_ink");
+  }catch(e){
+    gl=null;
+    /* 该画布已被 webgl 上下文占用，换一张新画布做 2D 水墨回退 */
+    const fb=document.createElement("canvas");
+    fb.className="bg";
+    bgCanvas.replaceWith(fb);
+    bgCanvas=fb;
+    bg2=fb.getContext("2d");
+    resize();
+    console.warn("WebGL 不可用，回退到 Canvas 水墨",e);
+  }
+}
+function setTint(s){if(!s)return;tintT=s.split(",").map(Number);}
+function setInk(v){inkT=v;}
+/* 无 WebGL 时的 2D 水墨回退 */
+let bg2=null;
+function drawBg2D(t){
+  if(!bg2)return;
+  const w=bgCanvas.width,h=bgCanvas.height;
+  bg2.fillStyle="#0b0a0d";bg2.fillRect(0,0,w,h);
+  for(let i=0;i<5;i++){
+    const x=w*(.5+.4*Math.sin(t*.13+i*2.1)),y=h*(.5+.35*Math.cos(t*.11+i*1.7));
+    const r=Math.min(w,h)*(.2+.12*Math.sin(t*.2+i));
+    const g=bg2.createRadialGradient(x,y,0,x,y,r);
+    const c=`rgba(${(tint[0]*255)|0},${(tint[1]*255)|0},${(tint[2]*255)|0},${(ink*.06).toFixed(3)})`;
+    g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");
+    bg2.fillStyle=g;bg2.beginPath();bg2.arc(x,y,r,0,7);bg2.fill();
+  }
+}
+function drawBgGL(t){
+  gl.uniform1f(uT,t);
+  gl.uniform2f(uRes,bgCanvas.width,bgCanvas.height);
+  gl.uniform3f(uTint,tint[0],tint[1],tint[2]);
+  gl.uniform1f(uInk,ink);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+}
+
+/* ============ 主循环 ============ */
+let last=performance.now();
+function loop(now){
+  const t=now/1000,dt=Math.min(.05,(now-last)/1000);last=now;
+  /* 色调与墨度缓动 */
+  for(let i=0;i<3;i++)tint[i]+= (tintT[i]-tint[i])*Math.min(1,dt*2.2);
+  ink+=(inkT-ink)*Math.min(1,dt*2.2);
+  if(gl)drawBgGL(t);else drawBg2D(t);
+  drawFx(t,dt);
+  requestAnimationFrame(loop);
+}
+/* 丝绸之路路径动画（CSS 无法直接动画 dashoffset，交给 JS） */
+const route=document.getElementById("silk");
+let off=0;
+setInterval(()=>{off-=2;if(route)route.style.strokeDashoffset=off+"px";},50);
+
+initGL();
+resize();
+addEventListener("resize",resize);
+show(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
