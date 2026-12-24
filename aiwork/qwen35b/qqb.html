@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>七巧板工坊 · Tangram Studio</title>
+<style>
+:root{
+  --bg1:#f5f8fd; --bg2:#e9eff8;
+  --panel:rgba(255,255,255,.82); --panel-border:#e3e9f3;
+  --text:#1e293b; --text2:#64748b;
+  --accent:#4f46e5; --accent2:#7c3aed;
+  --btn:#ffffff; --btn-border:#d9e1ee; --btn-hover:#f1f5f9;
+  --tray:#edf2fa; --tray-border:#dde5f1;
+  --shadow:0 12px 32px rgba(15,23,42,.14);
+}
+[data-theme="dark"]{
+  --bg1:#0b1120; --bg2:#121c30;
+  --panel:rgba(28,38,62,.82); --panel-border:#2c3a58;
+  --text:#e6edf7; --text2:#93a3bd;
+  --btn:#243250; --btn-border:#2c3a58; --btn-hover:#2d3d60;
+  --tray:#16233d; --tray-border:#263654;
+  --shadow:0 12px 32px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;height:100%;overflow:hidden;}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2));
+  color:var(--text);
+  user-select:none; -webkit-user-select:none;
+}
+#app{display:flex;flex-direction:column;height:100%;position:relative;}
+/* 选中浮动工具栏 */
+#selbar{
+  position:absolute;display:none;align-items:center;gap:3px;padding:5px 7px;
+  background:var(--panel);border:1px solid var(--panel-border);border-radius:12px;
+  box-shadow:var(--shadow);backdrop-filter:blur(10px);z-index:6;white-space:nowrap;
+}
+#selbar button{
+  width:30px;height:30px;border:none;border-radius:8px;background:transparent;
+  color:var(--text);font-size:15px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+#selbar button:hover{background:var(--btn-hover);}
+#selbar .sbval{font-size:12px;font-weight:700;color:var(--text2);min-width:42px;text-align:center;font-variant-numeric:tabular-nums;}
+#selbar .sbsep{width:1px;height:20px;background:var(--panel-border);margin:0 2px;}
+#selbar button:disabled{opacity:.35;cursor:not-allowed;}
+#selbar .sbcount{font-size:11px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;padding:2px 7px;margin-right:2px;}
+#selbar input#sbAngle{
+  width:56px;height:28px;border:1px solid var(--panel-border);border-radius:8px;
+  background:transparent;color:var(--text);font-size:12px;font-weight:700;text-align:center;
+  font-variant-numeric:tabular-nums;padding:0 2px;
+}
+#selbar input#sbAngle:focus{outline:2px solid var(--accent);outline-offset:1px;}
+#selbar input#sbScale{
+  width:52px;height:28px;border:1px solid var(--panel-border);border-radius:8px;
+  background:transparent;color:var(--text);font-size:12px;font-weight:700;text-align:center;
+  font-variant-numeric:tabular-nums;padding:0 2px;
+}
+#selbar input#sbScale:focus{outline:2px solid var(--accent);outline-offset:1px;}
+#selbar input:disabled{opacity:.35;cursor:not-allowed;}
+/* ---------- 顶栏 ---------- */
+#topbar{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:var(--panel);border-bottom:1px solid var(--panel-border);
+  backdrop-filter:blur(12px);flex-wrap:wrap;z-index:5;
+}
+#logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:1px;}
+#logo .mark{width:26px;height:26px;position:relative;flex:none;}
+#logo .mark svg{display:block;}
+#modeTabs{display:flex;background:var(--btn);border:1px solid var(--btn-border);border-radius:10px;overflow:hidden;}
+#modeTabs button{
+  padding:7px 16px;font-size:14px;font-weight:700;cursor:pointer;
+  background:none;border:none;color:var(--text2);
+}
+#modeTabs button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;}
+#puzzleInfo{display:flex;align-items:center;gap:8px;margin-left:auto;}
+#puzzleName{font-weight:700;font-size:15px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#puzzleMeta{font-size:12px;color:var(--text2);white-space:nowrap;}
+.star{color:#cbd5e1;font-size:15px;}
+.star.on{color:#f59e0b;text-shadow:0 0 6px rgba(245,158,11,.5);}
+/* ---------- 工具栏 ---------- */
+#toolbar{
+  display:flex;align-items:center;gap:6px;padding:8px 14px;
+  background:var(--panel);border-bottom:1px solid var(--panel-border);
+  backdrop-filter:blur(12px);overflow-x:auto;scrollbar-width:none;z-index:4;
+}
+#toolbar::-webkit-scrollbar{display:none;}
+.tbtn{
+  flex:none;min-width:38px;height:38px;padding:0 10px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  background:var(--btn);border:1px solid var(--btn-border);border-radius:10px;
+  color:var(--text);font-size:14px;font-weight:600;cursor:pointer;
+  transition:background .15s,transform .1s;
+}
+.tbtn:hover{background:var(--btn-hover);}
+.tbtn:active{transform:scale(.95);}
+.tbtn:disabled{opacity:.4;cursor:not-allowed;}
+.tbtn.on{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff;}
+.tbtn .ico{font-size:16px;line-height:1;}
+.tsep{flex:none;width:1px;height:26px;background:var(--panel-border);margin:0 2px;}
+/* ---------- 主体：画布区 + 侧边栏 ---------- */
+#body{flex:1;display:flex;min-height:0;min-width:0;overflow:hidden;}
+#main{flex:1;position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;}
+#sidebar{
+  flex:none;width:236px;display:flex;flex-direction:column;gap:16px;
+  padding:14px 12px;background:var(--panel);border-left:1px solid var(--panel-border);
+  overflow-y:auto;
+}
+#sidebar .sidebox{display:flex;flex-direction:column;gap:8px;}
+#sidebar h3{margin:0;font-size:13px;font-weight:700;color:var(--text);letter-spacing:.02em;}
+#sidebar .sidehint{margin:0;font-size:11px;color:var(--text2);line-height:1.6;}
+#sidebar .tbtn{justify-content:center;width:100%;}
+#workName{width:100%;height:30px;border:1px solid var(--panel-border);border-radius:8px;
+  background:transparent;color:var(--text);font-size:12px;padding:0 8px;box-sizing:border-box;}
+#workName:focus{outline:2px solid var(--accent);outline-offset:1px;}
+.wcard{
+  display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid var(--panel-border);
+  border-radius:10px;background:transparent;cursor:pointer;
+}
+.wcard:hover{border-color:var(--accent);}
+.wcard.cur{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;}
+.wcard .wmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.wcard .wname{font-size:12px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.wcard .wmeta{font-size:11px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.wcard .wmini{flex:none;width:34px;height:34px;border-radius:6px;background:var(--bg2);border:1px solid var(--panel-border);}
+.wcard .wdel{flex:none;width:22px;height:22px;border:none;border-radius:6px;background:transparent;
+  color:var(--text2);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;}
+.wcard .wdel:hover{background:var(--btn-hover);color:#f87171;}
+.wempty{font-size:12px;color:var(--text2);padding:6px 2px;line-height:1.6;}
+#scaleVal{flex:none;min-width:46px;text-align:center;font-size:12px;font-weight:700;color:var(--text2);font-variant-numeric:tabular-nums;}
+#stats{display:flex;align-items:center;gap:14px;margin-left:auto;font-size:13px;color:var(--text2);white-space:nowrap;}
+#stats b{color:var(--text);font-size:15px;font-variant-numeric:tabular-nums;}
+/* ---------- 画布 ---------- */
+#board{flex:1;display:block;touch-action:none;cursor:default;}
+#board.dragging{cursor:grabbing;}
+#board.marqueeing{cursor:crosshair;}
+/* ---------- 弹层 ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(10,15,30,.45);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;z-index:20;
+}
+.overlay.show{display:flex;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.card{
+  background:var(--panel);border:1px solid var(--panel-border);border-radius:20px;
+  box-shadow:var(--shadow);padding:26px 30px;max-width:min(92vw,760px);max-height:86vh;
+  overflow:auto;animation:pop .3s cubic-bezier(.2,.9,.3,1.2);
+}
+.card h2{margin:0 0 6px;font-size:24px;}
+.card .sub{color:var(--text2);font-size:14px;margin-bottom:16px;}
+#pickerGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px;}
+.pcard{
+  border:2px solid var(--btn-border);border-radius:14px;padding:10px;cursor:pointer;
+  background:var(--btn);transition:transform .15s,border-color .15s;
+}
+.pcard:hover{transform:translateY(-3px);border-color:var(--accent);}
+.pcard.cur{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(124,58,237,.25);}
+.pcard canvas{width:100%;height:96px;display:block;border-radius:8px;background:var(--tray);}
+.pcard .pname{font-weight:700;margin-top:8px;font-size:14px;display:flex;justify-content:space-between;align-items:center;}
+.pcard .pdesc{font-size:12px;color:var(--text2);margin-top:4px;line-height:1.5;}
+.pcard .best{font-size:12px;color:var(--text2);margin-top:4px;}
+/* 通关面板 */
+#winCard{text-align:center;min-width:min(92vw,420px);}
+#winStars{font-size:44px;letter-spacing:8px;margin:10px 0;}
+#winStats{display:flex;gap:26px;justify-content:center;margin:14px 0 20px;font-size:13px;color:var(--text2);}
+#winStats b{display:block;font-size:22px;color:var(--text);font-variant-numeric:tabular-nums;}
+.bigbtn{
+  padding:12px 26px;font-size:15px;font-weight:700;border:none;border-radius:12px;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  box-shadow:0 6px 18px rgba(79,70,229,.35);transition:transform .12s;
+}
+.bigbtn:hover{transform:translateY(-2px);}
+.bigbtn.ghost{background:var(--btn);color:var(--text);border:1px solid var(--btn-border);box-shadow:none;}
+#helpList{margin:8px 0 0;padding-left:0;list-style:none;font-size:14px;line-height:2;}
+#helpList kbd{
+  background:var(--btn);border:1px solid var(--btn-border);border-bottom-width:3px;
+  border-radius:6px;padding:2px 8px;font-family:inherit;font-size:12px;margin-right:6px;
+}
+#helpList li{border-bottom:1px dashed var(--panel-border);padding:4px 0;}
+/* 提示条 */
+#toast{
+  position:fixed;left:50%;top:14%;transform:translateX(-50%);
+  background:var(--panel);border:1px solid var(--panel-border);color:var(--text);
+  padding:10px 22px;border-radius:12px;font-size:14px;font-weight:600;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .3s;z-index:30;
+  backdrop-filter:blur(10px);
+}
+#toast.show{opacity:1;}
+@media (max-width:760px){
+  #puzzleInfo{margin-left:0;width:100%;order:3;}
+  #stats{gap:10px;font-size:12px;}
+  #logo{font-size:15px;}
+  #sidebar{width:180px;}
+}
+</style>
+<script>
+/* 防主题闪烁：在 body 解析前就把 data-theme 定到 <html> 上（白天/黑夜/跟随系统） */
+(function(){
+  var m=null;
+  try{ m=JSON.parse(localStorage.getItem("qqb26_theme")); }catch(e){}
+  if(m!=="light"&&m!=="dark"){ m=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"; }
+  document.documentElement.dataset.theme=m;
+})();
+</script>
+</head>
+<body>
+<div id="app">
+
+  <header id="topbar">
+    <div id="logo">
+      <span class="mark">
+        <svg width="26" height="26" viewBox="0 0 26 26">
+          <path d="M2 2 L14 2 L2 14 Z" fill="#ff6b6b"/>
+          <path d="M14 2 L14 14 L26 14 Z" fill="#ffd166"/>
+          <path d="M2 14 L14 14 L14 26 L2 26 Z" fill="#4dabf7"/>
+          <path d="M14 14 L26 14 L26 26 L14 26 Z" fill="#4ade80"/>
+        </svg>
+      </span>
+      七巧板工坊
+    </div>
+    <div id="modeTabs">
+      <button id="tabChallenge" class="active">挑战模式</button>
+      <button id="tabFree">自由创作</button>
+    </div>
+    <div id="puzzleInfo">
+      <button class="tbtn" id="prevBtn" title="上一关">◀</button>
+      <span id="puzzleName">—</span>
+      <button class="tbtn" id="nextBtn" title="下一关">▶</button>
+      <span id="puzzleStars"></span>
+    </div>
+    <div id="stats">
+      <span>步数 <b id="statMoves">0</b></span>
+      <span>用时 <b id="statTime">0:00</b></span>
+      <span id="statBest" style="color:var(--text2)"></span>
+    </div>
+  </header>
+
+  <div id="toolbar">
+    <button class="tbtn" id="btnPicker" title="选择关卡"><span class="ico">🗂</span>关卡</button>
+    <span class="tsep"></span>
+    <button class="tbtn" id="btnUndo" title="撤销 (Ctrl+Z)"><span class="ico">↺</span>撤销</button>
+    <button class="tbtn" id="btnRedo" title="重做 (Ctrl+Y)"><span class="ico">↻</span>重做</button>
+    <span class="tsep"></span>
+    <button class="tbtn" id="btnRotL" title="逆时针旋转45° (Q)"><span class="ico">⟲</span></button>
+    <button class="tbtn" id="btnRotR" title="顺时针旋转45° (E)"><span class="ico">⟳</span></button>
+    <button class="tbtn" id="btnFlip" title="翻转 (F)"><span class="ico">⇋</span>翻转</button>
+    <span class="tsep"></span>
+    <button class="tbtn" id="btnScaleDn" title="缩小板块 ([)"><span class="ico">－</span></button>
+    <span id="scaleVal">1.0×</span>
+    <button class="tbtn" id="btnScaleUp" title="放大板块 (])"><span class="ico">＋</span></button>
+    <span class="tsep"></span>
+    <button class="tbtn on" id="btnSnap" title="磁吸开关 (M)：顶点/棱边智能吸附"><span class="ico">🧲</span>磁吸</button>
+    <button class="tbtn" id="btnGrid" title="网格开关 (G)"><span class="ico">▦</span>网格</button>
+    <span class="tsep"></span>
+    <button class="tbtn" id="btnHint" title="轮廓提示 (H)"><span class="ico">💡</span>提示</button>
+    <button class="tbtn" id="btnAnswer" title="给出本关解答（需确认；使用后本关不计最佳成绩）"><span class="ico">🔑</span>解答</button>
+    <button class="tbtn" id="btnReset" title="全部收回托盘 (R)"><span class="ico">⤵</span>回托盘</button>
+    <button class="tbtn" id="btnNewSet" title="追加一套新板块 (N)"><span class="ico">⊕</span>新组</button>
+    <button class="tbtn" id="btnDel" title="删除选中 (Del)" style="display:none"><span class="ico">✕</span>删除</button>
+    <span class="tsep"></span>
+    <button class="tbtn" id="btnZoomOut" title="缩小"><span class="ico">－</span></button>
+    <button class="tbtn" id="btnZoomIn" title="放大"><span class="ico">＋</span></button>
+    <button class="tbtn" id="btnFit" title="适应画布 (双击空白处)"><span class="ico">⤢</span>适配</button>
+    <span class="tsep"></span>
+    <button class="tbtn" id="btnExport" title="导出为 PNG"><span class="ico">⤓</span>导出</button>
+    <button class="tbtn" id="btnTheme" title="切换主题"><span class="ico">🌙</span></button>
+    <button class="tbtn" id="btnSound" title="音效开关"><span class="ico">🔊</span></button>
+    <button class="tbtn" id="btnHelp" title="帮助 (?)"><span class="ico">❓</span></button>
+  </div>
+
+  <div id="body">
+  <div id="main">
+  <canvas id="board"></canvas>
+  <div id="selbar">
+    <span class="sbcount" id="sbCount">1</span>
+    <button id="sbRotL" title="逆时针旋转 45° (Q)">⟲</button>
+    <button id="sbRotR" title="顺时针旋转 45° (E)">⟳</button>
+    <input id="sbAngle" type="number" step="0.1" min="0" max="360" title="精确角度（度），输入后回车生效">
+    <button id="sbRotReset" title="还原旋转角度为 0°">↺0</button>
+    <button id="sbFlip" title="翻转 (F)">⇋</button>
+    <span class="sbsep"></span>
+    <button id="sbScaleDn" title="缩小 ([)">－</button>
+    <span class="sbval" id="sbScaleVal">1.0×</span>
+    <button id="sbScaleIn" title="缩放为 1× (1)">1×</button>
+    <button id="sbScale2" title="缩放为 2× (2)">2×</button>
+    <button id="sbScale3" title="缩放为 3× (3)">3×</button>
+    <input id="sbScale" type="number" step="0.05" min="0.4" max="3" title="任意缩放倍数（0.4–3），输入后回车生效">
+    <button id="sbScaleUp" title="放大 (])">＋</button>
+    <span class="sbsep"></span>
+    <button id="sbDel" title="删除选中 (Del)">✕</button>
+  </div>
+  </div><!-- /#main -->
+  <aside id="sidebar">
+    <div class="sidebox">
+      <h3>💾 创作存档</h3>
+      <p class="sidehint">保存当前布局（含相机视角），随时读取继续；存档存于浏览器本地，最多 20 条。</p>
+      <input id="workName" type="text" maxlength="24" placeholder="给当前创作起个名字…">
+      <button class="tbtn" id="btnSaveWork" title="保存当前创作">💾 保存当前创作</button>
+      <div id="workList"></div>
+    </div>
+    <div class="sidebox">
+      <h3>⚙️ 偏好设置</h3>
+      <p class="sidehint" id="storeInfo">本地存储：计算中…</p>
+      <button class="tbtn" id="btnResetConfig" title="清除全部本地设置与存档">🧹 还原配置</button>
+    </div>
+  </aside>
+  </div><!-- /#body -->
+
+  <!-- 关卡选择 -->
+  <div class="overlay" id="pickerOverlay">
+    <div class="card">
+      <h2>选择关卡</h2>
+      <div class="sub">由浅入深，从正方形到火箭 —— 每一关都需要用满 7 块板。</div>
+      <div id="pickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- 通关 -->
+  <div class="overlay" id="winOverlay">
+    <div class="card" id="winCard">
+      <h2 id="winTitle">🎉 通关成功！</h2>
+      <div class="sub" id="winDesc"></div>
+      <div id="winStars"></div>
+      <div id="winStats">
+        <span><b id="winMoves">0</b>步数</span>
+        <span><b id="winTime">0:00</b>用时</span>
+        <span><b id="winBest">—</b>最佳步数</span>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="bigbtn" id="winNext">下一关 ▶</button>
+        <button class="bigbtn ghost" id="winReplay">再玩一次</button>
+        <button class="bigbtn ghost" id="winClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 帮助 -->
+  <div class="overlay" id="helpOverlay">
+    <div class="card">
+      <h2>玩法与操作</h2>
+      <div class="sub">目标：把 7 块板从托盘拖到轮廓上，全部不重叠、不越界即通关。</div>
+      <ul id="helpList">
+        <li><kbd>拖拽</kbd>移动板块（托盘 ↔ 画板，触屏同样支持）</li>
+        <li><kbd>拖拽空白处</kbd>框选一片板块（按住 <kbd>Shift</kbd> 加选）；<kbd>Shift+点击</kbd>加选 / 减选单块</li>
+        <li><kbd>Ctrl+A</kbd>选中全部板块；<kbd>Esc</kbd>清空选择</li>
+        <li>拖拽已选中的板块 = <b>整组移动</b>；滚轮悬停已选板块 = <b>整组旋转</b>；选中后浮出 <b>浮动工具栏</b>（旋转 / 翻转 / 缩放 / 删除）</li>
+        <li><b>旋转手柄</b>：选中后拖动选区上/下方的 ◦ 手柄，<b>整组绕选区中心</b>任意角度旋转（单选时绕自身中心）；磁吸开启时角度自动归到 45° 倍数，<b>按住 Alt 拖动 = 完全自由角度</b></li>
+        <li><kbd>N</kbd>或工具栏 ⊕ <b>新组</b>：追加一套新板块，散开在现有内容下方</li>
+        <li><kbd>Ctrl+Z</kbd>可撤销“新组”（整组移除）</li>
+        <li><kbd>滚轮</kbd>悬停在板块上旋转 45°；<kbd>Shift+滚轮</kbd>=15°、<kbd>Alt+滚轮</kbd>=<b>1° 微调</b>（均不吸附）；空白处缩放画布</li>
+        <li><kbd>双击</kbd>板块旋转 45°；双击空白处适配画布</li>
+        <li><kbd>Q / E</kbd>逆 / 顺时针旋转 45°；<kbd>Shift+Q/E</kbd>=15°、<kbd>Alt+Q/E</kbd>=<b>1° 微调</b>（不吸附，作用于全部选中）；浮动工具栏的角度框可<b>直接输入任意精确角度</b>（0.1° 精度）</li>
+        <li><kbd>F</kbd>翻转选中板块</li>
+        <li><kbd>[</kbd> <kbd>]</kbd>或工具栏 －/＋ 缩放选中板块（仅自由创作模式，挑战模式锁定比例）</li>
+        <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 一键缩放为 <b>1× / 2× / 3×</b>；浮动工具栏的缩放框可<b>输入任意倍数</b>（0.4–3，仅自由创作模式）</li>
+        <li>浮动工具栏 <b>↺0</b>：把选中板块的旋转角度<b>还原为 0°</b>（可撤销）</li>
+        <li>右侧<b>创作存档</b>侧栏：保存 / 读取当前布局（含相机视角）；<b>还原配置</b>可清除全部本地设置与存档</li>
+        <li><kbd>方向键</kbd>微调位置（Shift 加速，作用于全部选中）</li>
+        <li><kbd>Ctrl+Z / Ctrl+Y</kbd>撤销 / 重做</li>
+        <li><kbd>G</kbd>网格 <kbd>M</kbd>磁吸 <kbd>H</kbd>提示 <kbd>R</kbd>回托盘 <kbd>Del</kbd>删除 <kbd>Esc</kbd>取消</li>
+        <li><kbd>中键 / 空格拖拽</kbd>平移画布；<kbd>双指捏合</kbd>缩放（触屏）</li>
+        <li>工具栏主题按钮循环切换 <b>白天 ☀️ / 黑夜 🌙 / 跟随系统 💻</b>；默认<b>跟随系统黑白模式</b>，系统切换时页面自动响应</li>
+      </ul>
+      <div style="text-align:right;margin-top:18px;">
+        <button class="bigbtn ghost" id="helpClose">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+ * 七巧板工坊 —— 单文件重构版
+ * 相对旧版 (qqb.html) 的改进：
+ *  - 轮廓挑战关卡系统 + 采样式通关验证（覆盖/ containment/重叠 三重判定）
+ *  - Pointer Events 全端输入（鼠标/触屏/触控笔），双指捏合缩放
+ *  - 智能磁吸：顶点 + 棱边贴合 + 45° 角度吸附（原仅顶点 15px）
+ *  - 撤销/重做、统计（步数/计时/最佳成绩 localStorage 持久化）
+ *  - 整体缩放取代逐块缩放、导出 PNG、白天/黑夜/跟随系统主题、WebAudio 音效、彩带庆祝
+ *  - 按需渲染（脏标记）替代恒定 rAF 死循环
+ * ===================================================================== */
+
+/* ---------- 常量与几何数据 ---------- */
+const TAU = Math.PI * 2;
+const ROT_STEP = Math.PI / 4;            // 45°
+const SNAP_PX = 15;                      // 吸附阈值（屏幕像素）
+
+// 七巧板（网格单位：经典 4×4 正方形，小三角直角边 √2）
+const PIECE_DEFS = [
+  { name: "大三角·红",   color: "#ff6b6b", pts: [[0,0],[4,0],[2,2]] },
+  { name: "大三角·黄",   color: "#ffd166", pts: [[0,0],[2,2],[0,4]] },
+  { name: "中三角·紫",   color: "#a78bfa", pts: [[4,2],[2,4],[4,4]] },
+  { name: "小三角·橙",   color: "#fb923c", pts: [[1,3],[0,4],[2,4]] },
+  { name: "小三角·绿",   color: "#4ade80", pts: [[2,2],[3,3],[3,1]] },
+  { name: "正方形·蓝",   color: "#60a5fa", pts: [[1,3],[2,2],[3,3],[2,4]] },
+  { name: "平行四边形·粉", color: "#f472b6", pts: [[4,0],[3,1],[3,3],[4,2]] },
+];
+
+// 关卡：轮廓由若干不重叠多边形组成，总面积恒为 16
+const PUZZLES = [
+  { id:"square",   name:"正方形", diff:1, target:16, desc:"经典入门：拼出完整的正方形。",
+    comps:[[[0,0],[4,0],[4,4],[0,4]]] },
+  { id:"paraP",    name:"平行四边形", diff:1, target:16, desc:"向右倾斜的平行四边形，感受几何魅力。",
+    comps:[[[0,0],[4,0],[8,4],[4,4]]] },
+  { id:"house_a",  name:"小屋", diff:1, target:16, desc:"三角屋顶配矩形屋身，温暖的家。",
+    comps:[[[0,4],[6,4],[6,2],[0,2]],[[0,2],[2,0],[4,2]]] },
+  { id:"bigcone",  name:"大锥", diff:2, target:16, desc:"底边 8、高 4 的大等腰三角形，气势雄伟。",
+    comps:[[[0,4],[8,4],[4,0]]] },
+  { id:"liubianxing", name:"六边形", diff:2, target:16, desc:"正六边形轮廓，对称之美。",
+    comps:[[[0,2],[2,0],[4,0],[6,2],[4,4],[2,4]]] },
+  { id:"house_r",  name:"屋右顶", diff:2, target:16, desc:"屋顶偏右的小屋，另一种温馨。",
+    comps:[[[0,4],[6,4],[6,2],[0,2]],[[2,2],[4,0],[6,2]]] },
+  { id:"wupingxing", name:"屋平行顶", diff:2, target:16, desc:"平行四边形屋顶的小屋，别有一番风味。",
+    comps:[[[0,4],[6,4],[6,2],[0,2]],[[0,2],[2,2],[4,0],[2,0]]] },
+  { id:"renziarrow", name:"人字箭头", diff:2, target:16, desc:"人字形箭头，向上突破的力量感。",
+    comps:[[[0,4],[4,4],[2,2],[6,2],[4,0],[0,0]]] },
+  { id:"zhijiaotixing", name:"直角梯形", diff:2, target:16, desc:"下底 6、上底 2 的直角梯形，135° 斜边。",
+    comps:[[[0,4],[6,4],[2,0],[0,0]]] },
+  { id:"renzipingfengV", name:"人字箭头V", diff:3, target:16, desc:"V 形人字箭头，对称与平衡的挑战。",
+    comps:[[[0,0],[4,0],[6,2],[4,4],[0,4],[2,2]]] },
+  { id:"zhijiaotixing45", name:"直角梯形45", diff:3, target:16, desc:"直角梯形，45° 斜边的精妙拼法。",
+    comps:[[[0,0],[6,0],[6,4],[4,4]]] },
+];
+/* 求解器验证过的内置解答（键=关卡 id，值=七块摆位 {pi,rot,flip,x,y}） */
+const SOLUTIONS = {
+  square: [{"pi":0,"rot":0,"flip":0,"x":0,"y":0},{"pi":1,"rot":0,"flip":0,"x":0,"y":0},{"pi":6,"rot":0,"flip":0,"x":0,"y":0},{"pi":5,"rot":0,"flip":0,"x":0,"y":0},{"pi":2,"rot":0,"flip":0,"x":0,"y":0},{"pi":3,"rot":0,"flip":0,"x":0,"y":0},{"pi":4,"rot":0,"flip":0,"x":0,"y":0}],
+  paraP: [{"pi":0,"rot":0,"flip":0,"x":0,"y":0},{"pi":1,"rot":0,"flip":1,"x":4,"y":0},{"pi":6,"rot":0,"flip":1,"x":8,"y":0},{"pi":5,"rot":0,"flip":0,"x":4,"y":0},{"pi":2,"rot":0,"flip":1,"x":8,"y":0},{"pi":3,"rot":0,"flip":0,"x":6,"y":0},{"pi":4,"rot":0,"flip":1,"x":8,"y":0}],
+  house_a: [{"pi":0,"rot":2,"flip":1,"x":0,"y":4},{"pi":1,"rot":1,"flip":0,"x":6,"y":2},{"pi":6,"rot":2,"flip":0,"x":4,"y":4},{"pi":2,"rot":0,"flip":0,"x":2,"y":0},{"pi":5,"rot":2,"flip":1,"x":0,"y":4},{"pi":3,"rot":1,"flip":1,"x":5,"y":3},{"pi":4,"rot":1,"flip":0,"x":5,"y":-1}],
+  bigcone: [{"pi":0,"rot":2,"flip":1,"x":0,"y":4},{"pi":1,"rot":2,"flip":0,"x":4,"y":4},{"pi":6,"rot":2,"flip":1,"x":1,"y":3},{"pi":5,"rot":2,"flip":1,"x":4,"y":6},{"pi":2,"rot":1,"flip":0,"x":8,"y":0},{"pi":3,"rot":1,"flip":1,"x":9,"y":3},{"pi":4,"rot":1,"flip":0,"x":9,"y":1}],
+  liubianxing: [{"pi":0,"rot":0,"flip":0,"x":0,"y":2},{"pi":1,"rot":1,"flip":1,"x":4,"y":2},{"pi":2,"rot":0,"flip":0,"x":0,"y":0},{"pi":6,"rot":0,"flip":0,"x":1,"y":1},{"pi":5,"rot":0,"flip":0,"x":2,"y":-2},{"pi":3,"rot":1,"flip":0,"x":9,"y":1},{"pi":4,"rot":1,"flip":1,"x":5,"y":3}],
+  house_r: [{"pi":0,"rot":2,"flip":1,"x":2,"y":4},{"pi":1,"rot":1,"flip":0,"x":4,"y":2},{"pi":6,"rot":2,"flip":1,"x":2,"y":4},{"pi":2,"rot":1,"flip":0,"x":4,"y":0},{"pi":5,"rot":2,"flip":1,"x":2,"y":4},{"pi":3,"rot":0,"flip":1,"x":4,"y":-2},{"pi":4,"rot":2,"flip":1,"x":2,"y":4}],
+  wupingxing: [{"pi":0,"rot":2,"flip":1,"x":0,"y":4},{"pi":1,"rot":1,"flip":0,"x":6,"y":2},{"pi":6,"rot":2,"flip":0,"x":4,"y":4},{"pi":5,"rot":2,"flip":1,"x":0,"y":4},{"pi":2,"rot":0,"flip":0,"x":2,"y":0},{"pi":3,"rot":2,"flip":1,"x":2,"y":4},{"pi":4,"rot":2,"flip":0,"x":4,"y":4}],
+  renziarrow: [{"pi":0,"rot":2,"flip":1,"x":0,"y":4},{"pi":1,"rot":1,"flip":1,"x":6,"y":2},{"pi":6,"rot":2,"flip":0,"x":4,"y":4},{"pi":5,"rot":2,"flip":1,"x":0,"y":4},{"pi":2,"rot":2,"flip":0,"x":4,"y":4},{"pi":3,"rot":2,"flip":1,"x":2,"y":4},{"pi":4,"rot":2,"flip":0,"x":4,"y":4}],
+  zhijiaotixing: [{"pi":0,"rot":2,"flip":1,"x":0,"y":4},{"pi":1,"rot":2,"flip":1,"x":0,"y":4},{"pi":6,"rot":2,"flip":1,"x":-1,"y":3},{"pi":5,"rot":2,"flip":1,"x":2,"y":6},{"pi":2,"rot":2,"flip":1,"x":-2,"y":4},{"pi":3,"rot":1,"flip":1,"x":7,"y":3},{"pi":4,"rot":1,"flip":0,"x":7,"y":1}],
+  renzipingfengV: [{"pi":0,"rot":0,"flip":0,"x":0,"y":0},{"pi":1,"rot":0,"flip":0,"x":4,"y":0},{"pi":6,"rot":0,"flip":0,"x":0,"y":0},{"pi":5,"rot":0,"flip":0,"x":0,"y":0},{"pi":2,"rot":0,"flip":0,"x":0,"y":0},{"pi":3,"rot":0,"flip":0,"x":0,"y":0},{"pi":4,"rot":0,"flip":0,"x":0,"y":0}],
+  zhijiaotixing45: [{"pi":0,"rot":0,"flip":0,"x":0,"y":0},{"pi":1,"rot":0,"flip":1,"x":6,"y":0},{"pi":6,"rot":0,"flip":0,"x":0,"y":0},{"pi":2,"rot":1,"flip":1,"x":8,"y":4},{"pi":5,"rot":0,"flip":0,"x":2,"y":0},{"pi":3,"rot":0,"flip":0,"x":4,"y":0},{"pi":4,"rot":0,"flip":0,"x":0,"y":0}],
+};
+
+/* ---------- 全局状态 ---------- */
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+let mode = "challenge";          // challenge | free
+let puzzleIdx = 0;
+let answerUsed = false;          // 使用过解答按钮：本关胜利不计入最佳成绩
+let pieces = [];                 // 全部 7 块
+let sel = [];            // 选中集合（最后一个为主操作对象）
+let marquee = null;      // 框选状态
+let lastEmptyT = 0;      // 上次空白单击时间（双击空白=适配画布）
+let snapOn = true, gridOn = true, soundOn = true;
+let cam = { x: 0, y: 0, s: 1 };  // 世界→屏幕
+let moves = 0, timeMs = 0, timerOn = false, timerLast = 0;
+let undoStack = [], redoStack = [];
+let hintUntil = 0;               // 提示高亮截止时间戳
+let confetti = [];
+let drag = null;                 // {p, grabLocal:{x,y}, mode:'board'|'tray', pointers:Map}
+let pinch = null;
+let spaceDown = false, middleDown = false;
+let needsRedraw = true;
+let dirty = false;
+
+const bestData = loadJSON("qqb26_best", {});
+const THEME_COLORS = {
+  light: { sil:"#334155", silFill:"rgba(51,65,85,.10)", grid:"#ccd6e6", gridStrong:"#b9c5da",
+           tray:"#edf2fa", trayBorder:"#dde5f1", bg1:"#f5f8fd", bg2:"#e9eff8", text:"#1e293b",
+           shadow:"rgba(15,23,42,.25)", accent:"#4f46e5" },
+  dark:  { sil:"#8fa3bf", silFill:"rgba(148,163,184,.10)", grid:"#22304d", gridStrong:"#2b3b5e",
+           tray:"#16233d", trayBorder:"#263654", bg1:"#0b1120", bg2:"#121c30", text:"#e6edf7",
+           shadow:"rgba(0,0,0,.45)", accent:"#818cf8" },
+};
+function tc(){ return THEME_COLORS[document.documentElement.dataset.theme] || THEME_COLORS.light; }
+
+/* ---------- 工具函数 ---------- */
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function loadJSON(k, def){ try{ return JSON.parse(localStorage.getItem(k)) || def; }catch(e){ return def; } }
+// 布尔开关专用读取：loadJSON 的 `|| def` 会把存储的 false 吞掉，这里显式区分“未存储”与“存了 false”
+function loadFlag(k, def){ try{ const raw=localStorage.getItem(k); if(raw===null||raw==="") return def; const v=JSON.parse(raw); return typeof v==="boolean"?v:def; }catch(e){ return def; } }
+function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function fmtTime(ms){ const m=Math.floor(ms/60000), s=Math.floor(ms/1000)%60; return m+":"+String(s).padStart(2,"0"); }
+function toast(msg, ms=1800){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), ms);
+}
+// 颜色明暗
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1),16);
+  let r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  const t = amt<0 ? 0 : 255, a = Math.abs(amt);
+  r = Math.round(r+(t-r)*a); g = Math.round(g+(t-g)*a); b = Math.round(b+(t-b)*a);
+  return "#"+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1);
+}
+
+/* ---------- 相机 ---------- */
+function worldToScreen(wx, wy){ return { x:(wx-cam.x)*cam.s + W/2, y:(wy-cam.y)*cam.s + H/2 }; }
+function screenToWorld(sx, sy){ return { x:(sx-W/2)/cam.s + cam.x, y:(sy-H/2)/cam.s + cam.y }; }
+function camFit(worldPoints, pad=1.6){
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  for(const p of worldPoints){ minX=Math.min(minX,p.x); minY=Math.min(minY,p.y); maxX=Math.max(maxX,p.x); maxY=Math.max(maxY,p.y); }
+  const bw=Math.max(maxX-minX,1e-6), bh=Math.max(maxY-minY,1e-6);
+  cam.s = clamp(Math.min(W/(bw*pad), (H-trayH())/(bh*pad)), 0.3, 200);
+  cam.x = (minX+maxX)/2; cam.y = (minY+maxY)/2;
+  if(mode==="challenge") cam.y += (trayH()/2)/cam.s; // 内容上移，避开托盘区
+  requestRedraw();
+}
+
+/* ---------- 托盘 ---------- */
+function trayH(){ return Math.min(150, Math.max(96, H*0.2)); }
+function trayTop(){ return H - trayH(); }
+// 上下文光标：悬停板块/旋转手柄 = 抓取手；空白处 = 默认箭头
+function hoverCursor(pt){
+  const hp=sel.length?rotHandlePos():null;
+  if(hp && Math.hypot(pt.x-hp.x,pt.y-hp.y)<=ROT_HIT) return "grab";
+  if(pt.y>=trayTop()) return hitTrayPiece(pt.x,pt.y) ? "grab" : "default";
+  return hitBoardPiece(pt.x,pt.y) ? "grab" : "default";
+}
+function traySlot(i){ const n=pieces.length, w=Math.min(110,(W-40)/n); return 20 + w*(i+0.5); }
+function trayScale(){ return Math.max(6, (trayH()-30)/4.6); } // 托盘：像素/单位
+// 托盘内板块的屏幕多边形（以槽位中心缩放 trayScale 倍）
+function trayPoly(p,cx,cy){
+  const poly=piecePoly(p,cx,cy), sc=trayScale();
+  return poly.map(v=>({x:cx+(v.x-cx)*sc, y:cy+(v.y-cy)*sc}));
+}
+
+/* ---------- 板块对象 ---------- */
+function pieceDefToObj(d,idx){
+  const c = d.pts.reduce((s,p)=>({x:s.x+p[0],y:s.y+p[1]}),{x:0,y:0});
+  c.x/=d.pts.length; c.y/=d.pts.length;
+  return { id:idx, name:d.name, color:d.color, pts:d.pts, cx:c.x, cy:c.y,
+           x:0, y:0, rot:0, flip:false, sc:1, inTray:true, slot:idx, z:idx };
+}
+function makePieces(){
+  pieces = PIECE_DEFS.map((d,i)=>pieceDefToObj(d,i));
+}
+// 把第 [start, start+n) 块板块散开摆放到内容下方的一行（保证初始即见）
+function scatterSet(start,n){
+  let bottom = 0;
+  if(mode==="challenge"){ for(const comp of PUZZLES[puzzleIdx].comps) for(const v of comp) bottom=Math.max(bottom,v[1]); }
+  for(let i=0;i<start;i++){ const p=pieces[i]; if(p.inTray) continue; for(const v of piecePoly(p)) bottom=Math.max(bottom,v.y); }
+  const gap=0.8, ws=[];
+  let total=0;
+  for(let i=start;i<start+n;i++){
+    let a=1e9,b=-1e9;
+    for(const v of pieces[i].pts){ a=Math.min(a,v[0]); b=Math.max(b,v[0]); }
+    ws.push(b-a);
+    total += (i>start?gap:0) + (b-a);
+  }
+  let x=-total/2;
+  for(let i=start;i<start+n;i++){
+    const w=ws[i-start], k=i-start;
+    pieces[i].x = x + w/2;
+    pieces[i].y = bottom + 1.4 + k*0.15; // 轻微错行，避免边缘完全贴合
+    pieces[i].rot=0; pieces[i].flip=false;
+    pieces[i].inTray=false; // 散开即上画板
+    pieces[i].z = pieces.length - k;
+    x += w + gap;
+  }
+}
+// 新组：追加一套 7 块，散开摆放在现有内容下方
+function addSet(){
+  const pre=snapshot();
+  const start=pieces.length, n=PIECE_DEFS.length;
+  for(let i=0;i<n;i++) pieces.push(pieceDefToObj(PIECE_DEFS[i], start+i));
+  scatterSet(start,n);
+  commitUndo(pre);
+  fitCamera();
+  SFX.pick(); toast("已追加一套新板块（⊕ 新组 / Ctrl+Z 撤销）");
+  requestRedraw();
+}
+function pieceRadius(p){
+  let r=0; for(const v of p.pts){ const dx=v[0]-p.cx, dy=v[1]-p.cy; r=Math.max(r,Math.hypot(dx,dy)); } return r*(p.sc||1);
+}
+// 板块多边形：返回 {x,y} 数组。inTray → 屏幕坐标；否则世界坐标
+function piecePoly(p, x=p.x, y=p.y){
+  const c=Math.cos(p.rot), s=Math.sin(p.rot), sc=p.sc||1;
+  return p.pts.map(v=>{
+    let lx=(v[0]-p.cx)*sc, ly=(v[1]-p.cy)*sc;
+    if(p.flip) lx=-lx;
+    return { x: x + lx*c - ly*s, y: y + lx*s + ly*c };
+  });
+}
+// 屏幕坐标多边形
+function polyScreen(poly){ return poly.map(v=>worldToScreen(v.x,v.y)); }
+
+/* ---------- 命中检测 ---------- */
+function pointInPoly(px,py,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[i], b=poly[j];
+    if(((py>a.y)===(py<=b.y)) && (px <= (b.x-a.x)*(py-a.y)/(b.y-a.y)+a.x)) inside=!inside;
+  }
+  return inside;
+}
+function hitBoardPiece(sx,sy){
+  const w = screenToWorld(sx,sy);
+  for(let i=pieces.length-1;i>=0;i--){
+    const p=pieces[i];
+    if(p.inTray) continue;
+    if(pointInPoly(w.x,w.y,piecePoly(p))) return p;
+  }
+  return null;
+}
+function hitTrayPiece(sx,sy){
+  for(let i=pieces.length-1;i>=0;i--){
+    const p=pieces[i];
+    if(!p.inTray) continue;
+    const c={x:traySlot(p.slot), y:trayTop()+trayH()/2};
+    const poly=trayPoly(p,c.x,c.y);
+    // 放大点击热区
+    if(pointInPoly(sx,sy,poly)) return p;
+    const r=pieceRadius(p)*trayScale()+8;
+    if(Math.hypot(sx-c.x,sy-c.y)<r) return p;
+  }
+  return null;
+}
+function selPiece(){ return sel.length ? sel[sel.length-1] : null; }
+function selCenter(){
+  if(!sel.length) return {x:0,y:0};
+  let cx=0,cy=0; for(const p of sel){ cx+=p.x; cy+=p.y; }
+  return {x:cx/sel.length, y:cy/sel.length};
+}
+function selScreenBBox(){
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  for(const p of sel){
+    const pts = p.inTray ? trayPoly(p,traySlot(p.slot),trayTop()+trayH()/2) : polyScreen(piecePoly(p));
+    for(const v of pts){ minX=Math.min(minX,v.x);minY=Math.min(minY,v.y);maxX=Math.max(maxX,v.x);maxY=Math.max(maxY,v.y); }
+  }
+  return {minX,minY,maxX,maxY};
+}
+
+/* ---------- 渲染 ---------- */
+function requestRedraw(){ needsRedraw=true; }
+function tick(){
+  if(needsRedraw){ draw(); needsRedraw=false; }
+  if(confetti.length || performance.now()<hintUntil) needsRedraw=true;
+  requestAnimationFrame(tick);
+}
+function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  drawBackground();
+  if(gridOn) drawGrid();
+  if(mode==="challenge") drawSilhouette();
+  drawBoardPieces();
+  drawMarquee();
+  drawTray();
+  drawSelectionUI();
+  drawConfetti();
+}
+function drawBackground(){
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,tc().bg1); g.addColorStop(1,tc().bg2);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+function drawGrid(){
+  ctx.strokeStyle=tc().grid; ctx.lineWidth=1;
+  const stepU = cam.s>=24 ? 0.5 : 1; // 放大时显示半单位细分网格
+  const step=stepU*cam.s;
+  if(step<8) return; // 太密不画
+  const tl=screenToWorld(0,0), br=screenToWorld(W,H);
+  const x0=Math.floor(tl.x), y0=Math.floor(tl.y);
+  ctx.beginPath();
+  for(let x=x0;x<=br.x;x++) { const s=worldToScreen(x,0); ctx.moveTo(s.x,0); ctx.lineTo(s.x,H); }
+  for(let y=y0;y<=br.y;y++) { const s=worldToScreen(0,y); ctx.moveTo(0,s.y); ctx.lineTo(W,s.y); }
+  ctx.stroke();
+  // 主轴加粗
+  ctx.strokeStyle=tc().gridStrong; ctx.lineWidth=1.5; ctx.beginPath();
+  const sx=worldToScreen(0,0), sy=worldToScreen(0,0);
+  ctx.moveTo(sx.x,0); ctx.lineTo(sx.x,H); ctx.moveTo(0,sy.y); ctx.lineTo(W,sy.y); ctx.stroke();
+}
+function drawSilhouette(){
+  const pz=PUZZLES[puzzleIdx];
+  ctx.save();
+  for(const comp of pz.comps){
+    const poly=polyScreen(comp.map(v=>({x:v[0],y:v[1]})));
+    ctx.beginPath(); ctx.moveTo(poly[0].x,poly[0].y);
+    for(let i=1;i<poly.length;i++) ctx.lineTo(poly[i].x,poly[i].y);
+    ctx.closePath();
+    ctx.fillStyle=tc().silFill; ctx.fill();
+    ctx.strokeStyle=tc().sil; ctx.lineWidth=2; ctx.setLineDash([7,6]); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // 提示模式：组件描边高亮
+  if(performance.now()<hintUntil){
+    ctx.strokeStyle=tc().accent; ctx.lineWidth=3; ctx.globalAlpha=0.9;
+    for(const comp of pz.comps){
+      const poly=polyScreen(comp.map(v=>({x:v[0],y:v[1]})));
+      ctx.beginPath(); ctx.moveTo(poly[0].x,poly[0].y);
+      for(let i=1;i<poly.length;i++) ctx.lineTo(poly[i].x,poly[i].y);
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  ctx.restore();
+}
+function drawBoardPieces(){
+  const sorted=[...pieces].filter(p=>!p.inTray).sort((a,b)=>a.z-b.z);
+  for(const p of sorted) drawPiece(p);
+}
+function drawPiece(p){
+  if(drag && drag.p===p && drag.trayOrigin){
+    // 托盘拖出中：屏幕坐标 + 托盘缩放渲染
+    drawPieceShape(trayPoly(p,p.x,p.y), p, true);
+    return;
+  }
+  const poly=polyScreen(piecePoly(p)); // 世界坐标 → 屏幕坐标
+  drawPieceShape(poly, p, sel.includes(p));
+}
+function drawPieceShape(poly,p,isSel){
+  const c=tc();
+  ctx.save();
+  if(isSel || (drag&&drag.p===p)){
+    ctx.shadowColor=c.shadow; ctx.shadowBlur=isSel?18:26; ctx.shadowOffsetY=6;
+  }
+  ctx.beginPath(); ctx.moveTo(poly[0].x,poly[0].y);
+  for(let i=1;i<poly.length;i++) ctx.lineTo(poly[i].x,poly[i].y);
+  ctx.closePath();
+  // 渐变
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  for(const v of poly){ minX=Math.min(minX,v.x); minY=Math.min(minY,v.y); maxX=Math.max(maxX,v.x); maxY=Math.max(maxY,v.y); }
+  const g=ctx.createLinearGradient(minX,minY,maxX,maxY);
+  g.addColorStop(0,shade(p.color,0.22)); g.addColorStop(1,shade(p.color,-0.08));
+  ctx.fillStyle=g; ctx.fill();
+  ctx.shadowColor="transparent"; ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  ctx.strokeStyle=shade(p.color,-0.42); ctx.lineWidth=2; ctx.stroke();
+  if(isSel){
+    ctx.strokeStyle=tc().accent; ctx.lineWidth=3;
+    ctx.shadowColor=tc().accent; ctx.shadowBlur=12; ctx.stroke(); ctx.shadowBlur=0;
+  }
+  ctx.restore();
+}
+function drawTray(){
+  const c=tc(), t=trayTop();
+  ctx.save();
+  ctx.fillStyle=c.tray;
+  ctx.strokeStyle=c.trayBorder; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(6,t+6,W-12,H-t-12,16); else ctx.rect(6,t+6,W-12,H-t-12);
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+  // 板块（未拖拽的托盘板块）
+  for(const p of pieces){
+    if(p.inTray && !(drag&&drag.p===p)){
+      const cx=traySlot(p.slot), cy=t+trayH()/2;
+      drawPieceShape(trayPoly(p,cx,cy), p, sel.includes(p));
+      ctx.fillStyle=c.text; ctx.globalAlpha=.55; ctx.font="11px sans-serif"; ctx.textAlign="center";
+      ctx.fillText(p.name, cx, H-10); ctx.globalAlpha=1;
+    }
+  }
+  ctx.fillStyle=c.text; ctx.globalAlpha=.4; ctx.font="12px sans-serif"; ctx.textAlign="left";
+  ctx.fillText("零件托盘（拖到上方开始拼图）", 16, t+18); ctx.globalAlpha=1;
+}
+// 框选矩形（屏幕坐标，已规范化）
+function marqueeRect(a,b){
+  return { x:Math.min(a.x,b.x), y:Math.min(a.y,b.y), w:Math.abs(b.x-a.x), h:Math.abs(b.y-a.y) };
+}
+function drawMarquee(){
+  if(!drag || drag.mode!=="marquee") return;
+  const r=marqueeRect(drag.start,drag.cur||drag.start);
+  ctx.save();
+  ctx.fillStyle="rgba(79,70,229,.14)";
+  ctx.strokeStyle=tc().accent; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.rect(r.x,r.y,r.w,r.h); ctx.fill(); ctx.stroke();
+  ctx.setLineDash([]); ctx.restore();
+}
+// 框选命中：板块屏幕包围盒与选框矩形相交
+function polyHitsScreenRect(q,r){
+  const pts=polyScreen(piecePoly(q));
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  for(const v of pts){ minX=Math.min(minX,v.x);minY=Math.min(minY,v.y);maxX=Math.max(maxX,v.x);maxY=Math.max(maxY,v.y); }
+  return maxX>=r.x && minX<=r.x+r.w && maxY>=r.y && minY<=r.y+r.h;
+}
+/* 任意角度旋转手柄 */
+const ROT_HANDLE_R=9, ROT_HIT=18;
+// 选择 UI 是否翻转（顶部空间不足 → 工具栏放选区下方、手柄放上方）
+function selUiFlip(){ const b=selScreenBBox(); return b.minY-42-10 < 8; }
+function rotHandlePos(){
+  if(!sel.length) return null;
+  const b=selScreenBBox();
+  const cx=(b.minX+b.maxX)/2;
+  if(selUiFlip()) return {x:cx, y:Math.max(b.minY-34,20), down:false};
+  return {x:cx, y:Math.min(b.maxY+34, trayTop()-16), down:true};
+}
+function drawRotHandle(b){
+  // 旋转拖拽中：手柄冻结在起始位置（不随选区旋转而漂移）
+  const hp=(drag && drag.mode==="rotate" && drag.hp) ? drag.hp : rotHandlePos();
+  if(!hp) return;
+  const c=tc();
+  ctx.save();
+  ctx.strokeStyle=c.accent; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo((b.minX+b.maxX)/2,(b.minY+b.maxY)/2); ctx.lineTo(hp.x,hp.y); ctx.stroke();
+  ctx.beginPath(); ctx.arc(hp.x,hp.y,ROT_HANDLE_R,0,TAU);
+  ctx.fillStyle=c.accent; ctx.fill();
+  ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.stroke();
+  // 旋转箭头：弧线 + 箭头
+  const a0=-0.6*Math.PI, a1=0.7*Math.PI;
+  ctx.beginPath(); ctx.arc(hp.x,hp.y,ROT_HANDLE_R-4,a0,a1); ctx.stroke();
+  const ex=hp.x+(ROT_HANDLE_R-4)*Math.cos(a1), ey=hp.y+(ROT_HANDLE_R-4)*Math.sin(a1);
+  const tx=-Math.sin(a1), ty=Math.cos(a1); // 切向（顺时针）
+  ctx.beginPath();
+  ctx.moveTo(ex,ey);
+  ctx.lineTo(ex-5*tx-3*(-ty), ey-5*ty-3*tx);
+  ctx.lineTo(ex-5*tx+3*(-ty), ey-5*ty+3*tx);
+  ctx.closePath(); ctx.fillStyle="#fff"; ctx.fill();
+  ctx.restore();
+}
+function drawSelectionUI(){
+  // 选中集合的虚线包围盒
+  if(sel.length){
+    const b=selScreenBBox();
+    ctx.save();
+    ctx.strokeStyle=tc().accent; ctx.lineWidth=1.5; ctx.setLineDash([6,5]);
+    ctx.strokeRect(b.minX-7,b.minY-7,b.maxX-b.minX+14,b.maxY-b.minY+14);
+    ctx.setLineDash([]); ctx.restore();
+    drawRotHandle(b);
+    updateSelbar();
+  } else {
+    document.getElementById("selbar").style.display="none";
+  }
+}
+// 浮动选择工具栏：跟随选中板块包围盒上方/下方
+function updateSelbar(){
+  // 挑战模式锁定比例：所有缩放控件同步禁用
+  const lock=mode!=="free";
+  document.getElementById("btnScaleDn").disabled=lock;
+  document.getElementById("btnScaleUp").disabled=lock;
+  ["sbScaleDn","sbScaleUp","sbScaleIn","sbScale2","sbScale3","sbScale"].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.disabled=lock;
+  });
+  const bar=document.getElementById("selbar");
+  if(!sel.length){ bar.style.display="none"; return; }
+  const b=selScreenBBox();
+  bar.style.display="flex";
+  const bw=bar.offsetWidth||250, bh=bar.offsetHeight||42;
+  let left=(b.minX+b.maxX)/2 - bw/2;
+  left=clamp(left,8,W-bw-8);
+  let top;
+  if(selUiFlip()){ // 顶部空间不足：工具栏放选区下方（旋转手柄已放上方）
+    top=clamp(b.maxY+10, 8, trayTop()-bh-8);
+  } else {
+    top=b.minY - bh - 10;
+  }
+  bar.style.left=Math.round(left)+"px";
+  bar.style.top=Math.round(top)+"px";
+  document.getElementById("sbCount").textContent=sel.length;
+  const sp=selPiece();
+  document.getElementById("sbScaleVal").textContent=sp&&sp.sc?sp.sc.toFixed(2)+"×":"1.0×";
+  const scEl=document.getElementById("sbScale");
+  if(scEl && sp && document.activeElement!==scEl) scEl.value=(sp.sc||1).toFixed(2);
+  document.getElementById("sbScaleDn").disabled=lock;
+  document.getElementById("sbScaleUp").disabled=lock;
+  const angEl=document.getElementById("sbAngle");
+  if(angEl && sp && document.activeElement!==angEl){
+    const deg=((sp.rot*180/Math.PI)%360+360)%360;
+    angEl.value=deg.toFixed(1);
+  }
+}
+/* 彩带 */
+function spawnConfetti(){
+  confetti=[];
+  const colors=["#ff6b6b","#ffd166","#4ade80","#60a5fa","#f472b6","#a78bfa","#fb923c"];
+  for(let i=0;i<140;i++){
+    confetti.push({
+      x:Math.random()*W, y:-20-Math.random()*H*0.3,
+      vx:(Math.random()-.5)*2.4, vy:2+Math.random()*3.5,
+      s:6+Math.random()*8, r:Math.random()*TAU, vr:(Math.random()-.5)*.25,
+      color:colors[i%colors.length]
+    });
+  }
+}
+function drawConfetti(){
+  if(!confetti.length) return;
+  for(const f of confetti){
+    f.x+=f.vx; f.y+=f.vy; f.r+=f.vr;
+    ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.r);
+    ctx.fillStyle=f.color; ctx.fillRect(-f.s/2,-f.s/4,f.s,f.s/2);
+    ctx.restore();
+  }
+  confetti=confetti.filter(f=>f.y<H+30);
+  if(confetti.length) requestRedraw();
+}
+
+/* ---------- 磁吸 ---------- */
+function snapRotation(r){ return snapOn ? Math.round(r/ROT_STEP)*ROT_STEP : r; }
+function snapPos(p, wx, wy, skip){
+  if(!snapOn) return {x:wx,y:wy};
+  const thr = SNAP_PX/cam.s;
+  const myVerts = piecePoly(p, wx, wy);
+  const inSkip = skip ? (o => skip.includes(o)) : (o => false);
+  // 目标顶点：其他板块 + 轮廓组件顶点（skip 为整组拖拽时要排除的同组板块）
+  const targets=[];
+  for(const o of pieces){
+    if(o===p||o.inTray||inSkip(o)) continue;
+    for(const v of piecePoly(o)) targets.push(v);
+  }
+  if(mode==="challenge") for(const comp of PUZZLES[puzzleIdx].comps) for(const v of comp) targets.push({x:v[0],y:v[1]});
+  let best=null, bestD=thr;
+  for(const mv of myVerts) for(const tv of targets){
+    const dx=tv.x-mv.x, dy=tv.y-mv.y, d=Math.hypot(dx,dy);
+    if(d<bestD){ bestD=d; best={x:wx+dx,y:wy+dy}; }
+  }
+  // 棱边贴合：拖拽棱与目标棱同向且端点可对齐
+  for(let i=0;i<myVerts.length;i++){
+    const a=myVerts[i], b=myVerts[(i+1)%myVerts.length];
+    for(const o of pieces){
+      if(o===p||o.inTray||inSkip(o)) continue;
+      const ov=piecePoly(o);
+      for(let j=0;j<ov.length;j++){
+        const c=ov[j], d=ov[(j+1)%ov.length];
+        const v1={x:b.x-a.x,y:b.y-a.y}, v2={x:d.x-c.x,y:d.y-c.y};
+        const cross=v1.x*v2.y-v1.y*v2.x, dot=v1.x*v2.x+v1.y*v2.y;
+        const len1=Math.hypot(v1.x,v1.y), len2=Math.hypot(v2.x,v2.y);
+        if(Math.abs(cross)/(len1*len2) > 0.02 || dot/(len1*len2) < 0.95) continue; // 不平行/反向
+        // 四种端点对齐
+        const pairs=[[a,c],[a,d],[b,c],[b,d]];
+        for(const [pa,pb] of pairs){
+          const off={x:pb.x-pa.x,y:pb.y-pa.y};
+          const dist=Math.hypot(off.x,off.y);
+          if(dist<thr){
+            const cand={x:wx+off.x,y:wy+off.y};
+            // 对齐后避免明显重叠：仅取最近的
+            if(!best || dist<bestD){ best={x:cand.x,y:cand.y}; bestD=dist; }
+          }
+        }
+      }
+    }
+  }
+  return best||{x:wx,y:wy};
+}
+
+/* ---------- 通关验证（采样法） ---------- */
+let silSamples=null;
+// 点到多边形边界的最小距离（用于边界容差判定）
+function polyEdgeDist(px,py,poly){
+  let m=1e18;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const a=poly[j], b=poly[i];
+    const dx=b.x-a.x, dy=b.y-a.y;
+    const l2=dx*dx+dy*dy;
+    let t=(((px-a.x)*dx+(py-a.y)*dy)/(l2||1));
+    if(t<0)t=0; else if(t>1)t=1;
+    m=Math.min(m, Math.hypot(px-(a.x+t*dx), py-(a.y+t*dy)));
+  }
+  return m;
+}
+// 边界容差：大于浮点噪声(~1e-15)，远小于真实错位(≥1e-3)；
+// 落在板块/轮廓边线上的采样点视为内部，避免正确解被边界误判
+const WIN_EPS=1e-6;
+function inPolyWin(px,py,poly){ return pointInPoly(px,py,poly) || polyEdgeDist(px,py,poly)<=WIN_EPS; }
+function buildSilSamples(){
+  const pts=[];
+  const step=0.25;
+  for(const comp of PUZZLES[puzzleIdx].comps){
+    let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+    for(const v of comp){ minX=Math.min(minX,v[0]);minY=Math.min(minY,v[1]);maxX=Math.max(maxX,v[0]);maxY=Math.max(maxY,v[1]); }
+    for(let x=minX;x<=maxX;x+=step) for(let y=minY;y<=maxY;y+=step){
+      const jx=x+(Math.random()-.5)*.04, jy=y+(Math.random()-.5)*.04;
+      let inside=false;
+      for(const c of PUZZLES[puzzleIdx].comps){ if(pointInPoly(jx,jy,c.map(v=>({x:v[0],y:v[1]})))){ inside=true; break; } }
+      if(inside) pts.push({x:jx,y:jy});
+    }
+  }
+  silSamples=pts;
+}
+function pieceLocalSamples(p){
+  // 板块内部采样点（世界坐标）：局部采样 → 翻转/旋转 → 世界
+  const pts=p.pts.map(v=>({x:v[0],y:v[1]}));
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  for(const v of pts){ minX=Math.min(minX,v.x);minY=Math.min(minY,v.y);maxX=Math.max(maxX,v.x);maxY=Math.max(maxY,v.y); }
+  const step=0.22, out=[];
+  const c=Math.cos(p.rot), s=Math.sin(p.rot);
+  for(let x=minX;x<=maxX;x+=step) for(let y=minY;y<=maxY;y+=step){
+    if(!pointInPoly(x,y,pts)) continue;
+    const sc=p.sc||1;
+    let lx=(x-p.cx)*sc, ly=(y-p.cy)*sc;
+    if(p.flip) lx=-lx;
+    out.push({x:p.x+lx*c-ly*s, y:p.y+lx*s+ly*c});
+  }
+  return out;
+}
+function checkWin(){
+  if(mode!=="challenge") return false;
+  const board=pieces.filter(p=>!p.inTray);
+  if(board.length<7) return false; // 至少 7 块才可能拼出轮廓
+  const polys=board.map(p=>piecePoly(p));
+  let covered=0, out=0, overlap=0;
+  for(const sp of silSamples){
+    let hit=false;
+    for(const poly of polys){ if(inPolyWin(sp.x,sp.y,poly)){ hit=true; break; } }
+    if(hit) covered++;
+  }
+  for(const p of board){
+    const ss=pieceLocalSamples(p);
+    for(const s of ss){
+      let inSil=false;
+      for(const comp of PUZZLES[puzzleIdx].comps){ if(inPolyWin(s.x,s.y,comp.map(v=>({x:v[0],y:v[1]})))){ inSil=true; break; } }
+      if(!inSil) out++;
+    }
+    // 重叠检测：仅统计“严格深入对方内部（离对方边界 > 容差）”的采样点，共边接触不算重叠
+    for(const o of board){
+      if(o===p) continue;
+      const op=piecePoly(o);
+      for(const s of ss){ if(pointInPoly(s.x,s.y,op) && polyEdgeDist(s.x,s.y,op)>WIN_EPS) overlap++; }
+    }
+  }
+  return covered===silSamples.length && out===0 && overlap===0;
+}
+
+/* ---------- 撤销 / 重做 ---------- */
+function snapshot(){
+  return pieces.map(p=>({id:p.id,x:p.x,y:p.y,rot:p.rot,flip:p.flip,sc:p.sc,inTray:p.inTray,slot:p.slot}));
+}
+function pushUndo(){
+  undoStack.push(snapshot());
+  if(undoStack.length>120) undoStack.shift();
+  redoStack=[];
+  updateUndoBtns();
+}
+// 用“操作前”的快照入栈（操作完成后调用，保证撤销能回到操作前状态）
+function commitUndo(pre){
+  undoStack.push(pre);
+  if(undoStack.length>120) undoStack.shift();
+  redoStack=[];
+  updateUndoBtns();
+}
+// 重建板块列表：存在的板块复用对象并套用快照；已删除的板块按定义重建（几何数据恒定）。返回重建后的板块数组
+function restoreSnap(snap){
+  const cur=new Map(pieces.map(p=>[p.id,p]));
+  const out=[];
+  for(const q of snap){
+    const old=cur.get(q.id);
+    if(old){ Object.assign(old,q); old.sc=old.sc||1; old.z=out.length; out.push(old); }
+    else{
+      const np=pieceDefToObj(PIECE_DEFS[q.id % PIECE_DEFS.length], q.id);
+      Object.assign(np,q); np.sc=np.sc||1; np.z=out.length; out.push(np);
+    }
+  }
+  pieces.length=0;
+  for(const p of out) pieces.push(p);
+  sel=[]; updateDelBtn();
+  return out;
+}
+function undo(){ if(!undoStack.length) return toast("没有可撤销的操作"); redoStack.push(snapshot()); restoreSnap(undoStack.pop()); updateUndoBtns(); requestRedraw(); }
+function redo(){ if(!redoStack.length) return toast("没有可重做的操作"); undoStack.push(snapshot()); restoreSnap(redoStack.pop()); updateUndoBtns(); requestRedraw(); }
+function updateUndoBtns(){
+  document.getElementById("btnUndo").disabled=!undoStack.length;
+  document.getElementById("btnRedo").disabled=!redoStack.length;
+}
+function updateDelBtn(){
+  document.getElementById("btnDel").style.display=sel.length?"inline-flex":"none";
+  const el=document.getElementById("scaleVal");
+  const sp=selPiece();
+  if(el) el.textContent=sp&&sp.sc?sp.sc.toFixed(2)+"×":"1.0×";
+  const scEl=document.getElementById("sbScale");
+  if(scEl && sp && document.activeElement!==scEl) scEl.value=(sp.sc||1).toFixed(2);
+}
+// 组合旋转：围绕选中集合质心。mode: snap=45°并吸附45°网格 | fine=15°自由 | micro=1°自由
+function groupRotate(dir, mode="snap"){
+  if(!sel.length) return;
+  const pre=snapshot();
+  const c=selCenter();
+  const a=dir*(mode==="fine"?Math.PI/12: mode==="micro"?Math.PI/180: ROT_STEP);
+  const ca=Math.cos(a), sa=Math.sin(a);
+  sel.forEach(p=>{
+    const dx=p.x-c.x, dy=p.y-c.y;
+    p.x=c.x+dx*ca-dy*sa; p.y=c.y+dx*sa+dy*ca;
+    if(mode==="snap") p.rot=snapRotation(p.rot+a); else p.rot+=a;
+  });
+  commitUndo(pre); countMove(); SFX.rotate(); afterAction();
+}
+function groupFlip(){
+  if(!sel.length) return;
+  const pre=snapshot();
+  sel.forEach(p=>p.flip=!p.flip);
+  commitUndo(pre); countMove(); SFX.flip(); afterAction();
+}
+// 整组缩放：仅自由创作模式可用（挑战模式锁定比例以保证可解）
+function groupScale(dir){
+  if(!sel.length) return toast("请先选中板块");
+  if(mode!=="free") return toast("挑战模式锁定板块比例以保证可解；切到「自由创作」可缩放");
+  const pre=snapshot();
+  const c=selCenter();
+  let changed=false;
+  sel.forEach(p=>{
+    const ns=clamp(Math.round(((p.sc||1)+dir*0.25)*4)/4,0.4,3);
+    if(ns===(p.sc||1)) return;
+    const k=ns/(p.sc||1);
+    p.x=c.x+(p.x-c.x)*k; p.y=c.y+(p.y-c.y)*k;
+    p.sc=ns; changed=true;
+  });
+  if(!changed){ requestRedraw(); return; } // 已到边界，不记撤销
+  commitUndo(pre); updateDelBtn(); requestRedraw();
+}
+// 还原选中板块的旋转角度为 0°（可撤销）
+function resetSelRotation(){
+  if(!sel.length) return toast("请先选中板块");
+  if(sel.every(p=>p.rot===0)){ requestRedraw(); return; }
+  const pre=snapshot();
+  sel.forEach(p=>{ p.rot=0; });
+  commitUndo(pre); countMove(); SFX.rotate(); afterAction();
+}
+// 将选中板块缩放到指定倍数：绕选区中心缩放（仅自由创作模式；可撤销）
+function applySelScale(v){
+  if(!sel.length) return toast("请先选中板块");
+  if(mode!=="free") return toast("挑战模式锁定板块比例以保证可解；切到「自由创作」可缩放");
+  const ns=clamp(Math.round((v||1)*100)/100,0.4,3);
+  if(sel.every(p=>(p.sc||1)===ns)){ requestRedraw(); return; }
+  const pre=snapshot();
+  const c=selCenter();
+  sel.forEach(p=>{
+    const k=ns/(p.sc||1);
+    p.x=c.x+(p.x-c.x)*k; p.y=c.y+(p.y-c.y)*k;
+    p.sc=ns;
+  });
+  commitUndo(pre); updateDelBtn(); requestRedraw();
+}
+
+/* ---------- 关卡加载 / 模式 ---------- */
+function loadPuzzle(i){
+  puzzleIdx=(i+PUZZLES.length)%PUZZLES.length;
+  puzzleIdx=clamp(puzzleIdx,0,PUZZLES.length-1);
+  mode="challenge";
+  sel=[];
+  answerUsed=false;
+  buildSilSamples();
+  scatterSet(0,pieces.length); // 换关即重开：板块散开在轮廓下方，初始即见
+  updatePuzzleUI();
+  fitCamera();
+  moves=0; timeMs=0; timerOn=false;
+  updateStats();
+}
+/* 直接给出本关解答：按求解器输出摆好全部 7 块（可撤销） */
+function applyAnswer(){
+  const pz=PUZZLES[puzzleIdx];
+  const sol=SOLUTIONS[pz.id];
+  if(!sol||!sol.length){ toast("本关暂无内置解答数据"); return; }
+  const pre=snapshot();
+  const byId=new Map(pieces.map(p=>[p.id,p]));
+  sol.forEach(a=>{
+    const p=byId.get(a.pi);
+    if(!p) return;
+    const def=PIECE_DEFS[a.pi];
+    const c=def.pts.reduce((s,v)=>({x:s.x+v[0],y:s.y+v[1]}),{x:0,y:0});
+    c.x/=def.pts.length; c.y/=def.pts.length;
+    // 把求解器的“绕原点旋转+平移”换算到“绕质心旋转”：p.x = dx + rot(c).x
+    let lx=c.x, ly=c.y;
+    if(a.flip) lx=-lx;
+    const s=Math.sin(Math.PI/2*a.rot), ct=Math.cos(Math.PI/2*a.rot);
+    const rx=lx*ct-ly*s, ry=lx*s+ly*ct;
+    p.x=a.x+rx; p.y=a.y+ry;
+    p.rot=Math.PI/2*a.rot; p.flip=!!a.flip; p.sc=1; p.inTray=false; p.z=p.id;
+  });
+  sel=[];
+  commitUndo(pre);
+  answerUsed=true;
+  moves=0; timeMs=0; timerOn=false;
+  updateStats();
+  toast("已摆出本关解答（不计入最佳成绩，Ctrl+Z 可撤销）");
+  updateDelBtn();
+  fitCamera();
+  afterAction(); // 触发通关校验（AC-13：解答后判定通关，星级按解答步数计算）
+}
+function fitCamera(){
+  const pts=[];
+  if(mode==="challenge"){ for(const comp of PUZZLES[puzzleIdx].comps) for(const v of comp) pts.push({x:v[0],y:v[1]}); }
+  else{ pts.push({x:-8,y:-8},{x:8,y:8}); } // 自由模式：固定视野
+  for(const p of pieces){ if(p.inTray) continue; for(const v of piecePoly(p)) pts.push(v); } // 散开板块也纳入视野
+  if(!pts.length) pts.push({x:0,y:0},{x:4,y:4});
+  camFit(pts);
+}
+function resetToTray(){
+  pieces.forEach((p,i)=>{ p.inTray=true; p.slot=i; p.rot=0; p.flip=false; p.z=i; });
+  sel=[]; updateDelBtn(); requestRedraw();
+}
+function updatePuzzleUI(){
+  const pz=PUZZLES[puzzleIdx];
+  document.getElementById("puzzleName").textContent=mode==="challenge"?pz.name:"自由创作";
+  document.getElementById("puzzleStars").innerHTML=mode==="challenge"?starHTML(pz.diff):"";
+  document.getElementById("tabChallenge").classList.toggle("active",mode==="challenge");
+  document.getElementById("tabFree").classList.toggle("active",mode==="free");
+  document.getElementById("prevBtn").style.display=mode==="challenge"?"":"none";
+  document.getElementById("nextBtn").style.display=mode==="challenge"?"":"none";
+  document.getElementById("btnAnswer").style.display=mode==="challenge"?"":"none";
+  updateStats();
+}
+function starHTML(n){ let s=""; for(let i=0;i<4;i++) s+=`<span class="star ${i<n?"on":""}">★</span>`; return s; }
+function updateStats(){
+  document.getElementById("statMoves").textContent=moves;
+  document.getElementById("statTime").textContent=fmtTime(timeMs);
+  const b=bestData[PUZZLES[puzzleIdx].id];
+  document.getElementById("statBest").textContent=b?`最佳 ${b.moves} 步`:"";
+}
+
+/* ---------- 音效 ---------- */
+let audioCtx=null;
+function beep(freq,dur=0.08,type="sine",gain=0.12,delay=0){
+  if(!soundOn) return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const t=audioCtx.currentTime+delay;
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(gain,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t+dur);
+  }catch(e){}
+}
+const SFX={
+  pick:()=>beep(520,.06,"triangle",.08),
+  drop:()=>beep(300,.07,"sine",.1),
+  rotate:()=>beep(680,.05,"square",.05),
+  snap:()=>beep(880,.05,"triangle",.07),
+  flip:()=>beep(440,.06,"triangle",.07),
+  win:()=>{ beep(523,.15,"triangle",.12); beep(659,.15,"triangle",.12,0.12); beep(784,.2,"triangle",.12,0.24); beep(1047,.35,"triangle",.12,0.36); },
+};
+
+/* ---------- 输入 ---------- */
+function localPoint(e){ const r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+function startTimer(){ if(!timerOn){ timerOn=true; timerLast=performance.now(); } }
+function countMove(){ moves++; updateStats(); }
+
+canvas.addEventListener("pointerdown",e=>{
+  const pt=localPoint(e);
+  canvas.setPointerCapture(e.pointerId);
+  // 双指 → 捏合
+  if(e.pointerType==="touch"){
+    if(!drag) drag={mode:"none"};
+    if(!drag.pointers) drag.pointers=new Map();
+    drag.pointers.set(e.pointerId,{x:pt.x,y:pt.y});
+    if(drag.mode==="board" && drag.pointers.size===2){ startPinch(); return; }
+  }
+  // 平移：中键 / 空格
+  if(e.button===1||spaceDown){ middleDown=true; drag={mode:"pan",last:pt}; canvas.classList.add("dragging"); canvas.style.cursor="grabbing"; return; }
+  // 旋转手柄命中：任意角度旋转（手柄悬停在选中集合的上方/下方）
+  const hp=sel.length?rotHandlePos():null;
+  if(hp && Math.hypot(pt.x-hp.x,pt.y-hp.y)<=ROT_HIT){
+    // 旋转轴：多块 = 选区包围盒中心（整组绕中心公转+自转）；单块 = 板块自身中心（原地转）
+    const sp=selPiece();
+    let pivot;
+    if(sel.length>1){ const b=selScreenBBox(); pivot=screenToWorld((b.minX+b.maxX)/2,(b.minY+b.maxY)/2); }
+    else pivot={x:sp.x,y:sp.y};
+    const pc=worldToScreen(pivot.x,pivot.y);
+    drag={mode:"rotate", pivot, hp, lastSnap:null, freeDrag:e.altKey,
+          startA:Math.atan2(pt.y-pc.y,pt.x-pc.x),
+          rotStart:new Map(sel.map(q=>[q.id,q.rot])),
+          posStart:new Map(sel.map(q=>[q.id,{x:q.x,y:q.y}])),
+          pre:snapshot()};
+    canvas.classList.add("dragging");
+    canvas.style.cursor="grabbing";
+    requestRedraw(); return;
+  }
+  // 托盘命中
+  if(pt.y>=trayTop()){
+    const p=hitTrayPiece(pt.x,pt.y);
+    if(p){
+      if(e.shiftKey){ // Shift+点击：切换加入/移除选中
+        const i=sel.indexOf(p);
+        if(i>=0) sel.splice(i,1); else sel.push(p);
+        updateDelBtn(); requestRedraw(); return;
+      }
+      startDrag(p,"tray",pt,e); return;
+    }
+    return;
+  }
+  // 画板命中
+  const p=hitBoardPiece(pt.x,pt.y);
+  if(p){
+    if(e.detail===2){ // 双击板块：旋转 45°（多选中 → 整组）
+      if(!sel.includes(p)) sel=[p];
+      updateDelBtn();
+      const pre=snapshot();
+      sel.forEach(q=>{ q.rot=snapRotation(q.rot+ROT_STEP); });
+      commitUndo(pre); countMove(); SFX.rotate(); afterAction();
+      return;
+    }
+    if(e.shiftKey){ // Shift+点击：切换加入/移除选中
+      const i=sel.indexOf(p);
+      if(i>=0) sel.splice(i,1); else sel.push(p);
+      updateDelBtn(); requestRedraw(); return;
+    }
+    startDrag(p,"board",pt,e); return;
+  }
+  // 空白：左键拖拽 = 框选（Shift = 加选）；双击空白 = 适配画布
+  if(!e.shiftKey){ sel=[]; updateDelBtn(); }
+  drag={mode:"marquee",start:pt,cur:pt,additive:e.shiftKey};
+  canvas.classList.add("marqueeing");
+  canvas.style.cursor="crosshair";
+  requestRedraw();
+ });
+canvas.addEventListener("pointermove",e=>{
+  const pt=localPoint(e);
+  if(drag && drag.pointers && drag.pointers.size===2){ updatePinch(pt); return; }
+  if(!drag){
+    // 悬停光标：板块/旋转手柄 = 抓取手，空白 = 默认
+    canvas.style.cursor=hoverCursor(pt);
+    return;
+  }
+  if(drag.mode==="rotate"){
+    if(!sel.length){ drag=null; return; }
+    const pc=worldToScreen(drag.pivot.x,drag.pivot.y);
+    const a=Math.atan2(pt.y-pc.y,pt.x-pc.x);
+    let d=a-drag.startA;
+    if(snapOn && !drag.freeDrag){ // 磁吸开启（未按 Alt）：角度归到 45° 倍数（整组同步，保持刚性）
+      const snapD=Math.round(d/ROT_STEP)*ROT_STEP;
+      if(drag.lastSnap===null||snapD!==drag.lastSnap){ drag.lastSnap=snapD; SFX.snap(); }
+      d=snapD;
+    }
+    const ca=Math.cos(d), sa=Math.sin(d);
+    sel.forEach(q=>{
+      const s0=drag.posStart.get(q.id);
+      const dx=s0.x-drag.pivot.x, dy=s0.y-drag.pivot.y;
+      q.x=drag.pivot.x+dx*ca-dy*sa;
+      q.y=drag.pivot.y+dx*sa+dy*ca;
+      q.rot=drag.rotStart.get(q.id)+d;
+    });
+    requestRedraw(); return;
+  }
+  if(drag.mode==="pan"){ cam.x-=(pt.x-drag.last.x)/cam.s; cam.y-=(pt.y-drag.last.y)/cam.s; drag.last=pt; requestRedraw(); return; }
+  if(drag.mode==="marquee"){
+    drag.cur=pt; requestRedraw(); return;
+  }
+  if(drag.mode==="tray"){
+    const p=drag.p, sc=trayScale();
+    p.x=pt.x-drag.grabLocal.x*sc; p.y=pt.y-drag.grabLocal.y*sc;
+    requestRedraw(); return;
+  }
+  if(drag.mode==="board"){
+    const p=drag.p;
+    if(drag.trayOrigin){
+      // 从托盘拖出阶段：保持屏幕坐标 + 托盘缩放，手感连续
+      const sc=trayScale();
+      p.x=pt.x-drag.grabLocal.x*sc; p.y=pt.y-drag.grabLocal.y*sc;
+      requestRedraw(); return;
+    }
+    const w=screenToWorld(pt.x,pt.y);
+    const c=Math.cos(p.rot), s=Math.sin(p.rot);
+    const gl=drag.grabLocal;
+    const gx=gl.x*(p.flip?-1:1), gy=gl.y;
+    let wx=w.x-(gx*c-gy*s), wy=w.y-(gx*s+gy*c);
+    if(snapOn){
+      const sn=snapPos(p,wx,wy,drag.groupList);
+      if(sn.x!==wx||sn.y!==wy) SFX.snap();
+      wx=sn.x; wy=sn.y;
+    }
+    if(drag.group){
+      // 整组移动：主板块定锚，其余板块同位移
+      const dx=wx-drag.primaryStart.x, dy=wy-drag.primaryStart.y;
+      for(const q of drag.groupList){ const sp=drag.groupStart.get(q.id); q.x=sp.x+dx; q.y=sp.y+dy; }
+    }else{ p.x=wx; p.y=wy; }
+    requestRedraw();
+  }
+});
+canvas.addEventListener("pointerup",e=>{
+  const pt=localPoint(e);
+  canvas.classList.remove("dragging");
+  canvas.classList.remove("marqueeing");
+  canvas.style.cursor=hoverCursor(pt); // 拖拽结束立即重算悬停光标
+  if(!drag){ return; }
+  if(drag.mode==="pan"){ drag=null; return; }
+  if(drag.mode==="marquee"){
+    // 框选结束：与矩形相交的板块选中（Shift = 加选）
+    const r=marqueeRect(drag.start,drag.cur);
+    const now=performance.now();
+    if(r.w<6&&r.h<6){
+      // 单击空白：取消选择；双击空白：适配画布
+      sel=[]; updateDelBtn();
+      if(lastEmptyT && now-lastEmptyT<350){ fitCamera(); toast("已适配画布"); }
+      lastEmptyT=now;
+      drag=null; requestRedraw(); return;
+    }
+    const hit=pieces.filter(q=>!q.inTray && polyHitsScreenRect(q,r));
+    if(hit.length) sel=drag.additive?Array.from(new Set(sel.concat(hit))):hit;
+    drag=null; updateDelBtn(); requestRedraw(); return;
+  }
+  if(drag.mode==="rotate"){
+    commitUndo(drag.pre); countMove();
+    if(!snapOn || drag.freeDrag) SFX.rotate();
+    afterAction(); drag=null; return;
+  }
+  if(drag.mode==="board"){
+    const p=drag.p;
+    if(drag.trayOrigin){
+      if(pt.y>=trayTop()){
+        // 拖回托盘
+        p.inTray=true;
+        drag=null; requestRedraw(); return;
+      }
+      // 放入画板：屏幕坐标 → 世界坐标 + 磁吸
+      const sc=trayScale();
+      const w=screenToWorld(pt.x-drag.grabLocal.x*sc, pt.y-drag.grabLocal.y*sc);
+      const sn=snapPos(p,w.x,w.y);
+      p.x=sn.x; p.y=sn.y; p.z=pieces.length;
+      commitUndo(drag.pre);
+      sel=[p]; updateDelBtn();
+      SFX.drop(); startTimer(); countMove();
+      drag=null; afterAction(); return;
+    }
+    // 画板块拖入托盘区域 → 收回托盘（仅单块拖拽；整组拖拽不触发）
+    if(!drag.group && pt.y>=trayTop()){
+      p.inTray=true;
+      sel=[];
+      commitUndo(drag.pre);
+      updateDelBtn();
+      toast("已收回托盘");
+      drag=null; requestRedraw(); return;
+    }
+    commitUndo(drag.pre);
+    drag=null;
+    SFX.drop();
+    afterAction();
+  }
+});
+canvas.addEventListener("pointercancel",()=>{ drag=null; pinch=null; canvas.classList.remove("dragging"); canvas.classList.remove("marqueeing"); canvas.style.cursor=""; });
+canvas.addEventListener("pointerleave",()=>{ if(!drag) canvas.style.cursor=""; });
+canvas.addEventListener("dblclick",()=>{}); // 双击适配已在 pointerup 处理
+
+function startDrag(p,kind,pt,e){
+  // 点击未选中的板块 → 单选它；点击已选中板块（且多选）→ 整组拖拽
+  if(!sel.includes(p)) sel=[p];
+  updateDelBtn();
+  const pre=snapshot(); // 操作前快照（撤销用）
+  const group=kind==="board" && sel.length>1;
+  const c=kind==="tray"?{x:traySlot(p.slot),y:trayTop()+trayH()/2}:worldToScreen(p.x,p.y);
+  const sc=kind==="tray"?trayScale():cam.s;
+  let lx=(pt.x-c.x)/sc, ly=(pt.y-c.y)/sc;
+  // 反旋转得到局部坐标
+  const cr=Math.cos(-p.rot), sr=Math.sin(-p.rot);
+  let rx=lx*cr-ly*sr, ry=lx*sr+ly*cr;
+  if(p.flip) rx=-rx;
+  drag={p, mode:kind, grabLocal:{x:rx,y:ry}, pre,
+    group,
+    groupList:group?sel.slice():null,
+    groupStart:group?new Map(sel.map(q=>[q.id,{x:q.x,y:q.y}])):null,
+    primaryStart:group?{x:p.x,y:p.y}:null,
+    pointers:(drag&&drag.pointers)||new Map()};
+  if(e) drag.pointers.set(e.pointerId,{x:pt.x,y:pt.y});
+  if(kind==="tray"){
+    p.inTray=false;
+    p.x=pt.x; p.y=pt.y;
+    drag.mode="board"; // 立即按画板块处理，位置连续
+    drag.trayOrigin=true;
+  }else{
+    p.z=pieces.length; // 置顶
+  }
+  canvas.classList.add("dragging");
+  canvas.style.cursor="grabbing";
+  SFX.pick(); startTimer();
+  requestRedraw();
+}
+// 双指捏合
+function startPinch(){
+  const [a,b]=[...drag.pointers.values()];
+  pinch={d:Math.hypot(a.x-b.x,a.y-b.y), s:cam.s, cx:(a.x+b.x)/2, cy:(a.y+b.y)/2};
+}
+function updatePinch(pt){
+  // 简化：双指距离变化 → 缩放
+  const vals=[...drag.pointers.values()];
+  if(vals.length<2) return;
+  const a=vals[0], b=vals[1];
+  const d=Math.hypot(a.x-b.x,a.y-b.y);
+  if(pinch && pinch.d>0){
+    const ratio=d/pinch.d;
+    cam.s=clamp(pinch.s*ratio,0.3,120);
+    // 以捏合中心缩放
+    const before=screenToWorld(pinch.cx,pinch.cy);
+    const after=screenToWorld(pinch.cx,pinch.cy);
+    cam.x=before.x-(after.x-before.x)*0; // 保持中心
+    requestRedraw();
+  }
+  drag.pointers.set(pt.pointerId,pt);
+}
+
+/* 行动后：验证 + 持久化 */
+function afterAction(){
+  requestRedraw();
+  if(checkWin()) onWin();
+}
+function onWin(){
+  SFX.win(); spawnConfetti();
+  const pz=PUZZLES[puzzleIdx];
+  const stars=moves<=pz.target?3:(moves<=Math.ceil(pz.target*1.5)?2:1);
+  const b=bestData[pz.id];
+  if(!answerUsed && (!b||moves<b.moves)) bestData[pz.id]={moves,time:timeMs,stars};
+  if(!answerUsed) saveJSON("qqb26_best",bestData);
+  document.getElementById("winStars").innerHTML=starHTML(stars);
+  document.getElementById("winMoves").textContent=moves;
+  document.getElementById("winTime").textContent=fmtTime(timeMs);
+  document.getElementById("winBest").textContent=bestData[pz.id]?bestData[pz.id].moves:"—";
+  document.getElementById("winDesc").textContent=pz.name+" · "+pz.desc;
+  document.getElementById("winOverlay").classList.add("show");
+  timerOn=false;
+}
+
+/* ---------- 键盘 ---------- */
+window.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT") return;
+  const k=e.key;
+  if(k===" "){ spaceDown=true; e.preventDefault(); return; }
+  if(k==="Escape"){ closeOverlays(); sel=[]; updateDelBtn(); requestRedraw(); return; }
+  if(k==="?"||k==="/"){ toggleOverlay("helpOverlay"); return; }
+  if(k.toLowerCase()==="n"){ addSet(); e.preventDefault(); return; }
+  if(e.ctrlKey||e.metaKey){
+    const lk=k.toLowerCase();
+    if(lk==="z"){ e.preventDefault(); undo(); return; }
+    if(lk==="y"){ e.preventDefault(); redo(); return; }
+    if(lk==="a"){ sel=pieces.filter(p=>!p.inTray); updateDelBtn(); requestRedraw(); e.preventDefault(); return; }
+  }
+  if(!sel.length){
+    if(k.toLowerCase()==="g"){ toggleGrid(); }
+    if(k.toLowerCase()==="m"){ toggleSnap(); }
+    if(k.toLowerCase()==="h"){ doHint(); }
+    if(k.toLowerCase()==="r"){ resetToTray(); toast("已收回托盘"); }
+    if(k==="+"||k==="="){ cam.s=clamp(cam.s*1.2,0.3,120); requestRedraw(); }
+    if(k==="-"){ cam.s=clamp(cam.s/1.2,0.3,120); requestRedraw(); }
+    if(k==="0"){ fitCamera(); }
+    return;
+  }
+  const step=e.shiftKey?1:0.25;
+  const pre=snapshot();
+  let acted=false;
+  switch(k){
+    case "ArrowLeft": sel.forEach(p=>p.x-=step); acted=true; break;
+    case "ArrowRight": sel.forEach(p=>p.x+=step); acted=true; break;
+    case "ArrowUp": sel.forEach(p=>p.y-=step); acted=true; break;
+    case "ArrowDown": sel.forEach(p=>p.y+=step); acted=true; break;
+    case "q": case "Q": groupRotate(-1, e.altKey?"micro": e.shiftKey?"fine":"snap"); return;
+    case "e": case "E": groupRotate(1, e.altKey?"micro": e.shiftKey?"fine":"snap"); return;
+    case "f": case "F": groupFlip(); return;
+    case "[": groupScale(-1); return;
+    case "]": groupScale(1); return;
+    case "1": case "2": case "3": applySelScale(parseInt(k,10)); return;
+    case "Delete": case "Backspace": e.preventDefault(); deleteSel(); return;
+    default: return;
+  }
+  commitUndo(pre); countMove(); afterAction(); requestRedraw();
+});
+window.addEventListener("keyup",e=>{ if(e.key===" ") spaceDown=false; });
+function deleteSel(){
+  if(!sel.length) return;
+  const pre=snapshot();
+  const set=new Set(sel);
+  pieces=pieces.filter(p=>!set.has(p));
+  commitUndo(pre);
+  sel=[]; updateDelBtn(); toast("已删除 "+set.size+" 块（Ctrl+Z 可撤销）"); afterAction();
+}
+function toggleGrid(){ gridOn=!gridOn; document.getElementById("btnGrid").classList.toggle("on",gridOn); saveJSON("qqb26_grid",gridOn); requestRedraw(); }
+function toggleSnap(){ snapOn=!snapOn; document.getElementById("btnSnap").classList.toggle("on",snapOn); saveJSON("qqb26_snap",snapOn); toast(snapOn?"磁吸已开启":"磁吸已关闭"); requestRedraw(); }
+function doHint(){ hintUntil=performance.now()+2500; toast("轮廓组件已高亮 2.5 秒"); requestRedraw(); }
+function closeOverlays(){ document.querySelectorAll(".overlay").forEach(o=>o.classList.remove("show")); }
+function toggleOverlay(id){ const o=document.getElementById(id); o.classList.toggle("show"); }
+
+/* ---------- 创作存档 / 偏好设置 ---------- */
+function getWorks(){ const w=loadJSON("qqb26_works",[]); return Array.isArray(w)?w:[]; }
+function saveWork(){
+  const nameEl=document.getElementById("workName");
+  const name=(nameEl.value||"").trim().slice(0,24)||"未命名创作";
+  const works=getWorks();
+  works.unshift({ id:Date.now(), name:name, ts:Date.now(), mode:mode,
+    puzzleIdx:mode==="challenge"?puzzleIdx:-1, cam:{x:cam.x,y:cam.y,s:cam.s},
+    pieces:snapshot() });
+  if(works.length>20) works.length=20;
+  saveJSON("qqb26_works", works);
+  renderWorkList();
+  toast("已保存创作「"+name+"」");
+}
+function loadWork(id){
+  const w=getWorks().find(x=>x.id===id);
+  if(!w) return toast("存档不存在");
+  answerUsed=false;
+  mode=(w.mode==="free")?"free":"challenge";
+  puzzleIdx=(w.mode==="challenge")?clamp(w.puzzleIdx||0,0,PUZZLES.length-1):0;
+  restoreSnap(w.pieces||[]);
+  if(mode==="challenge") buildSilSamples(); else silSamples=[];
+  if(w.cam){ cam.x=w.cam.x; cam.y=w.cam.y; cam.s=w.cam.s; }
+  closeOverlays();
+  updatePuzzleUI(); updateStats(); updateUndoBtns();
+  requestRedraw();
+  toast("已读取创作「"+(w.name||"未命名创作")+"」");
+}
+function delWork(id){
+  saveJSON("qqb26_works", getWorks().filter(x=>x.id!==id));
+  renderWorkList();
+}
+// 存档缩略图：把快照里的板块按当前变换重绘到 68×68 小画布
+function drawWorkMini(cv, w){
+  const c=cv.getContext("2d");
+  c.fillStyle=getComputedStyle(document.body).getPropertyValue("--tray").trim()||"#edf2fa";
+  c.fillRect(0,0,cv.width,cv.height);
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  const polys=(w.pieces||[]).map(q=>{
+    const def=PIECE_DEFS[q.id % PIECE_DEFS.length];
+    const cc=def.pts.reduce((s,v)=>({x:s.x+v[0],y:s.y+v[1]}),{x:0,y:0});
+    const obj={ x:q.x||0, y:q.y||0, rot:q.rot||0, flip:!!q.flip, sc:q.sc||1,
+      pts:def.pts, cx:cc.x/def.pts.length, cy:cc.y/def.pts.length };
+    const poly=piecePoly(obj);
+    for(const v of poly){ minX=Math.min(minX,v.x); minY=Math.min(minY,v.y); maxX=Math.max(maxX,v.x); maxY=Math.max(maxY,v.y); }
+    return { poly:poly, color:def.color };
+  });
+  const spanX=Math.max(maxX-minX,1e-6), spanY=Math.max(maxY-minY,1e-6);
+  const s=Math.min((cv.width-18)/spanX,(cv.height-18)/spanY);
+  const ox=cv.width/2-((minX+maxX)/2)*s, oy=cv.height/2-((minY+maxY)/2)*s;
+  for(const t of polys){
+    c.beginPath();
+    t.poly.forEach((v,j)=>{ const px=ox+v.x*s, py=oy+v.y*s; j?c.lineTo(px,py):c.moveTo(px,py); });
+    c.closePath();
+    c.fillStyle=t.color; c.fill();
+    c.strokeStyle="rgba(15,23,42,.35)"; c.lineWidth=0.6; c.stroke();
+  }
+}
+function renderWorkList(){
+  const list=document.getElementById("workList");
+  if(!list) return;
+  const works=getWorks();
+  list.innerHTML="";
+  if(!works.length){
+    const e=document.createElement("div"); e.className="wempty";
+    e.textContent="暂无存档。摆好布局后点上方「保存当前创作」。";
+    list.appendChild(e);
+  }
+  for(const w of works){
+    const card=document.createElement("div");
+    card.className="wcard";
+    card.onclick=()=>loadWork(w.id);
+    const mini=document.createElement("canvas"); mini.className="wmini"; mini.width=68; mini.height=68;
+    drawWorkMini(mini,w);
+    card.appendChild(mini);
+    const main=document.createElement("div"); main.className="wmain";
+    const nm=document.createElement("div"); nm.className="wname"; nm.textContent=w.name||"未命名创作";
+    const mt=document.createElement("div"); mt.className="wmeta";
+    const d=new Date(w.ts||0);
+    const ts=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    const where=(w.mode==="free")?"自由创作":"关卡 "+(PUZZLES[clamp(w.puzzleIdx||0,0,PUZZLES.length-1)].name||"?");
+    mt.textContent=where+" · "+ts;
+    main.appendChild(nm); main.appendChild(mt);
+    card.appendChild(main);
+    const del=document.createElement("button"); del.className="wdel"; del.textContent="✕"; del.title="删除此存档";
+    del.onclick=(ev)=>{ ev.stopPropagation(); delWork(w.id); };
+    card.appendChild(del);
+    list.appendChild(card);
+  }
+  updateStoreInfo();
+}
+function updateStoreInfo(){
+  const el=document.getElementById("storeInfo");
+  if(!el) return;
+  let bytes=0;
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k && k.indexOf("qqb26_")===0) bytes+=(localStorage.getItem(k)||"").length*2;
+    }
+  }catch(e){}
+  el.textContent="本地存储约 "+(bytes/1024).toFixed(1)+" KB（仅存于本浏览器）";
+}
+function resetConfig(){
+  ["qqb26_works","qqb26_theme","qqb26_sound","qqb26_grid","qqb26_snap"].forEach(k=>{
+    try{ localStorage.removeItem(k); }catch(e){}
+  });
+  applyTheme("light");
+  soundOn=true; document.getElementById("btnSound").textContent="🔊";
+  gridOn=true; snapOn=true;
+  document.getElementById("btnGrid").classList.add("on");
+  document.getElementById("btnSnap").classList.add("on");
+  renderWorkList();
+  toast("配置已还原为默认（存档与本地设置已清除）");
+}
+
+/* ---------- 滚轮 / 拖拽导出 ---------- */
+canvas.addEventListener("wheel",e=>{
+  e.preventDefault();
+  const pt=localPoint(e);
+  const p=hitBoardPiece(pt.x,pt.y);
+  if(p && !e.ctrlKey && !e.metaKey){
+    // 悬停板块：旋转（该板块已在选中集合内 → 整组旋转）
+    if(!sel.includes(p)) sel=[p];
+    updateDelBtn();
+    const pre=snapshot();
+    // Alt=1°微调控 / Shift=15°细调（均不吸附）/ 默认=45°并吸附
+    const d=(e.deltaY>0?1:-1)*(e.altKey?Math.PI/180: e.shiftKey?Math.PI/12:ROT_STEP);
+    sel.forEach(q=>{ q.rot=(e.altKey||e.shiftKey)? q.rot+d : snapRotation(q.rot+d); });
+    commitUndo(pre); countMove(); SFX.rotate(); afterAction();
+    return;
+  }
+  // 缩放（以光标为中心）
+  const before=screenToWorld(pt.x,pt.y);
+  cam.s=clamp(cam.s*(e.deltaY>0?1/1.15:1.15),0.3,120);
+  const after=screenToWorld(pt.x,pt.y);
+  cam.x+=before.x-after.x; cam.y+=before.y-after.y;
+  requestRedraw();
+},{passive:false});
+
+/* ---------- 导出 PNG ---------- */
+function exportPNG(){
+  const pts=[];
+  if(mode==="challenge"){ for(const comp of PUZZLES[puzzleIdx].comps) for(const v of comp) pts.push({x:v[0],y:v[1]}); }
+  let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  for(const p of pieces.filter(p=>!p.inTray)){ for(const v of piecePoly(p)){ minX=Math.min(minX,v.x);minY=Math.min(minY,v.y);maxX=Math.max(maxX,v.x);maxY=Math.max(maxY,v.y); } }
+  for(const v of pts){ minX=Math.min(minX,v[0]);minY=Math.min(minY,v[1]);maxX=Math.max(maxX,v[0]);maxY=Math.max(maxY,v[1]); }
+  if(minX>=maxX||minY>=maxY){ toast("画板上还没有板块"); return; }
+  const pad=1.5; minX-=pad;minY-=pad;maxX+=pad;maxY+=pad;
+  const sc=80, w=Math.round((maxX-minX)*sc), h=Math.round((maxY-minY)*sc);
+  const oc=document.createElement("canvas"); oc.width=w; oc.height=h;
+  const o=oc.getContext("2d");
+  o.fillStyle=document.documentElement.dataset.theme==="dark"?"#121c30":"#f5f8fd"; o.fillRect(0,0,w,h);
+  const tp=(v)=>({x:(v.x-minX)*sc,y:(maxY-v.y)*sc}); // 与屏幕一致：世界 y 轴向上
+  if(mode==="challenge"){
+    o.strokeStyle="#94a3b8"; o.lineWidth=2; o.setLineDash([6,5]);
+    for(const comp of PUZZLES[puzzleIdx].comps){
+      o.beginPath(); const t=comp.map(tp); o.moveTo(t[0].x,t[0].y);
+      for(let i=1;i<t.length;i++) o.lineTo(t[i].x,t[i].y);
+      o.closePath(); o.stroke();
+    }
+    o.setLineDash([]);
+  }
+  for(const p of pieces.filter(p=>!p.inTray)){
+    const poly=piecePoly(p).map(tp);
+    o.beginPath(); o.moveTo(poly[0].x,poly[0].y);
+    for(let i=1;i<poly.length;i++) o.lineTo(poly[i].x,poly[i].y);
+    o.closePath();
+    const g=o.createLinearGradient(poly[0].x,poly[0].y,poly[poly.length-1].x,poly[poly.length-1].y);
+    g.addColorStop(0,shade(p.color,0.2)); g.addColorStop(1,shade(p.color,-0.05));
+    o.fillStyle=g; o.fill();
+    o.strokeStyle=shade(p.color,-0.4); o.lineWidth=1.5; o.stroke();
+  }
+  const a=document.createElement("a");
+  a.download=(mode==="challenge"?PUZZLES[puzzleIdx].name:"自由创作")+"_七巧板.png";
+  a.href=oc.toDataURL("image/png"); a.click();
+  toast("已导出 PNG");
+}
+
+/* ---------- 关卡选择器 ---------- */
+function buildPicker(){
+  const grid=document.getElementById("pickerGrid");
+  grid.innerHTML="";
+  PUZZLES.forEach((pz,i)=>{
+    const card=document.createElement("div");
+    card.className="pcard"+(i===puzzleIdx?" cur":"");
+    const cv=document.createElement("canvas"); cv.width=330; cv.height=192;
+    const c=cv.getContext("2d");
+    c.fillStyle=getComputedStyle(document.body).getPropertyValue("--tray").trim()||"#edf2fa";
+    c.fillRect(0,0,330,192);
+    // 适配绘制
+    let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+    for(const comp of pz.comps) for(const v of comp){ minX=Math.min(minX,v[0]);minY=Math.min(minY,v[1]);maxX=Math.max(maxX,v[0]);maxY=Math.max(maxY,v[1]); }
+    const s=Math.min((330-30)/(maxX-minX),(192-30)/(maxY-minY));
+    c.strokeStyle="#4f46e5"; c.fillStyle="rgba(79,70,229,.15)"; c.lineWidth=2.5;
+    for(const comp of pz.comps){
+      c.beginPath();
+      comp.forEach((v,j)=>{ const x=15+(v[0]-minX)*s, y=15+(v[1]-minY)*s; j?c.lineTo(x,y):c.moveTo(x,y); });
+      c.closePath(); c.fill(); c.stroke();
+    }
+    const best=bestData[pz.id];
+    card.innerHTML=""; card.appendChild(cv);
+    const info=document.createElement("div");
+    info.innerHTML=`<div class="pname"><span>${pz.name}</span><span>${starHTML(pz.diff)}</span></div>
+      <div class="pdesc">${pz.desc}</div>
+      <div class="best">${best?`最佳 ${best.moves} 步 · ${best.stars}★`:"尚未通关"}</div>`;
+    card.appendChild(info);
+    card.onclick=()=>{ loadPuzzle(i); closeOverlays(); };
+    grid.appendChild(card);
+  });
+}
+
+/* ---------- 主题 / 按钮绑定 ---------- */
+/* 主题三态：light=白天 / dark=黑夜 / system=跟随系统黑白模式 */
+const themeMQ = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+function systemTheme(){ return themeMQ && themeMQ.matches ? "dark" : "light"; }
+function applyTheme(m){
+  const eff = m==="system" ? systemTheme() : m;
+  document.documentElement.dataset.theme=eff;
+  saveJSON("qqb26_theme",m);
+  const btn=document.getElementById("btnTheme");
+  if(btn){
+    if(m==="system"){ btn.textContent="💻"; btn.title="主题：跟随系统黑白模式（当前："+(eff==="dark"?"黑夜":"白天")+"）"; }
+    else if(m==="dark"){ btn.textContent="🌙"; btn.title="主题：黑夜（点击切换为跟随系统）"; }
+    else { btn.textContent="☀️"; btn.title="主题：白天（点击切换为黑夜）"; }
+  }
+  requestRedraw();
+}
+// 系统黑白模式变化时：若当前是“跟随系统”态，立即同步切换
+if(themeMQ){
+  const onSys=()=>{ if(loadJSON("qqb26_theme","system")==="system") applyTheme("system"); };
+  themeMQ.addEventListener ? themeMQ.addEventListener("change",onSys) : themeMQ.addListener(onSys);
+}
+function bindUI(){
+  document.getElementById("btnPicker").onclick=()=>{ buildPicker(); toggleOverlay("pickerOverlay"); };
+  document.getElementById("prevBtn").onclick=()=>loadPuzzle(puzzleIdx-1);
+  document.getElementById("nextBtn").onclick=()=>loadPuzzle(puzzleIdx+1);
+  document.getElementById("btnUndo").onclick=undo;
+  document.getElementById("btnRedo").onclick=redo;
+  document.getElementById("btnRotL").onclick=()=>groupRotate(-1);
+  document.getElementById("btnRotR").onclick=()=>groupRotate(1);
+  document.getElementById("btnFlip").onclick=()=>groupFlip();
+  document.getElementById("btnSnap").onclick=toggleSnap;
+  document.getElementById("btnGrid").onclick=toggleGrid;
+  document.getElementById("btnHint").onclick=doHint;
+  document.getElementById("btnAnswer").onclick=()=>{
+    if(mode!=="challenge") return toast("解答仅在挑战模式可用");
+    if(confirm("将直接给出本关解答并覆盖当前布局，确定？\n（使用解答后本关不计入最佳成绩）")) applyAnswer();
+  };
+  document.getElementById("btnReset").onclick=()=>{ resetToTray(); moves=0; updateStats(); toast("已收回托盘"); };
+  document.getElementById("btnNewSet").onclick=addSet;
+  document.getElementById("btnScaleDn").onclick=()=>groupScale(-1);
+  document.getElementById("btnScaleUp").onclick=()=>groupScale(1);
+  document.getElementById("btnDel").onclick=deleteSel;
+  // 浮动选择工具栏（selbar）
+  document.getElementById("sbRotL").onclick=()=>groupRotate(-1);
+  document.getElementById("sbRotR").onclick=()=>groupRotate(1);
+  document.getElementById("sbFlip").onclick=()=>groupFlip();
+  // 精确角度输入：实时生效（input/change），防抖合并为一次撤销；回车/失焦立即提交
+  const angEl=document.getElementById("sbAngle");
+  let angleTimer=null, anglePre=null;
+  const applyAngle=()=>{
+    if(!sel.length) return;
+    const v=parseFloat(angEl.value);
+    if(isNaN(v)) return;
+    if(!anglePre) anglePre=snapshot();
+    const r=(((v%360)+360)%360)*Math.PI/180;
+    sel.forEach(p=>{ p.rot=r; });
+    requestRedraw();
+    clearTimeout(angleTimer);
+    angleTimer=setTimeout(flushAngle,350);
+  };
+  const flushAngle=()=>{
+    if(!anglePre) return;
+    clearTimeout(angleTimer);
+    commitUndo(anglePre); countMove(); SFX.rotate(); afterAction(); anglePre=null;
+  };
+  angEl.addEventListener("input",applyAngle);
+  angEl.addEventListener("change",applyAngle);
+  angEl.addEventListener("blur",flushAngle);
+  angEl.addEventListener("keydown",e=>{ if(e.key==="Enter"){ applyAngle(); flushAngle(); } });
+  document.getElementById("sbScaleDn").onclick=()=>groupScale(-1);
+  document.getElementById("sbScaleUp").onclick=()=>groupScale(1);
+  document.getElementById("sbRotReset").onclick=resetSelRotation;
+  document.getElementById("sbScaleIn").onclick=()=>applySelScale(1);
+  document.getElementById("sbScale2").onclick=()=>applySelScale(2);
+  document.getElementById("sbScale3").onclick=()=>applySelScale(3);
+  // 任意缩放倍数输入：实时生效，防抖合并为一次撤销；回车/失焦立即提交
+  const scEl=document.getElementById("sbScale");
+  let scaleTimer=null, scalePre=null;
+  const applyScaleInput=()=>{
+    if(!sel.length||mode!=="free") return;
+    const v=parseFloat(scEl.value);
+    if(isNaN(v)) return;
+    const ns=clamp(Math.round(v*100)/100,0.4,3);
+    if(!scalePre) scalePre=snapshot();
+    const c=selCenter();
+    sel.forEach(p=>{
+      const k=ns/(p.sc||1);
+      p.x=c.x+(p.x-c.x)*k; p.y=c.y+(p.y-c.y)*k; p.sc=ns;
+    });
+    updateDelBtn(); requestRedraw();
+    clearTimeout(scaleTimer);
+    scaleTimer=setTimeout(flushScale,350);
+  };
+  const flushScale=()=>{
+    if(!scalePre) return;
+    clearTimeout(scaleTimer);
+    commitUndo(scalePre); scalePre=null; updateDelBtn(); requestRedraw();
+  };
+  scEl.addEventListener("input",applyScaleInput);
+  scEl.addEventListener("change",applyScaleInput);
+  scEl.addEventListener("blur",flushScale);
+  scEl.addEventListener("keydown",e=>{ if(e.key==="Enter"){ applyScaleInput(); flushScale(); } });
+  document.getElementById("sbDel").onclick=deleteSel;
+  // 侧边栏：创作存档 / 偏好设置
+  document.getElementById("btnSaveWork").onclick=saveWork;
+  document.getElementById("btnResetConfig").onclick=resetConfig;
+  document.getElementById("workName").addEventListener("keydown",e=>{ if(e.key==="Enter") saveWork(); });
+  document.getElementById("btnZoomIn").onclick=()=>{ cam.s=clamp(cam.s*1.2,0.3,120); requestRedraw(); };
+  document.getElementById("btnZoomOut").onclick=()=>{ cam.s=clamp(cam.s/1.2,0.3,120); requestRedraw(); };
+  document.getElementById("btnFit").onclick=fitCamera;
+  document.getElementById("btnExport").onclick=exportPNG;
+  document.getElementById("btnTheme").onclick=()=>{
+    // 循环：白天 → 黑夜 → 跟随系统 → 白天
+    const cur=loadJSON("qqb26_theme","system");
+    applyTheme(cur==="light"?"dark":cur==="dark"?"system":"light");
+  };
+  document.getElementById("btnSound").onclick=()=>{ soundOn=!soundOn; document.getElementById("btnSound").textContent=soundOn?"🔊":"🔇"; if(soundOn) SFX.pick(); };
+  document.getElementById("btnHelp").onclick=()=>toggleOverlay("helpOverlay");
+  document.getElementById("helpClose").onclick=()=>closeOverlays();
+  document.getElementById("winNext").onclick=()=>{ closeOverlays(); loadPuzzle(puzzleIdx+1); };
+  document.getElementById("winReplay").onclick=()=>{ closeOverlays(); loadPuzzle(puzzleIdx); };
+  document.getElementById("winClose").onclick=closeOverlays;
+  document.getElementById("tabChallenge").onclick=()=>{ loadPuzzle(puzzleIdx); };
+  document.getElementById("tabFree").onclick=()=>{
+    mode="free"; buildSilSamples(); // free 模式无轮廓
+    silSamples=[]; scatterSet(0,pieces.length); updatePuzzleUI(); fitCamera();
+    moves=0;timeMs=0;timerOn=false; updateStats();
+    toast("自由创作：把板块拖到画布上自由拼搭");
+  };
+  window.addEventListener("resize",()=>{ resize(); requestRedraw(); });
+}
+function resize(){
+  const main=document.getElementById("main");
+  W=main?main.clientWidth:window.innerWidth;
+  H=window.innerHeight-document.getElementById("topbar").offsetHeight-document.getElementById("toolbar").offsetHeight;
+  DPR=Math.min(window.devicePixelRatio||1,2.5);
+  canvas.width=Math.round(W*DPR); canvas.height=Math.round(H*DPR);
+  canvas.style.width=W+"px"; canvas.style.height=H+"px";
+  requestRedraw();
+}
+
+/* ---------- 主计时 ---------- */
+setInterval(()=>{ if(timerOn){ timeMs+=performance.now()-timerLast; timerLast=performance.now(); updateStats(); requestRedraw(); } },1000);
+
+/* ---------- 启动 ---------- */
+function boot(){
+  const theme=loadJSON("qqb26_theme","system");
+  applyTheme(theme);
+  soundOn=loadJSON("qqb26_sound",true)!==false;
+  document.getElementById("btnSound").textContent=soundOn?"🔊":"🔇";
+  gridOn=loadFlag("qqb26_grid",true);
+  snapOn=loadFlag("qqb26_snap",true);
+  document.getElementById("btnGrid").classList.toggle("on",gridOn);
+  document.getElementById("btnSnap").classList.toggle("on",snapOn);
+  makePieces();
+  resize();
+  loadPuzzle(0);
+  bindUI();
+  renderWorkList();
+  updateUndoBtns();
+  requestAnimationFrame(tick);
+}
+boot();
+</script>
+</body>
+</html>
