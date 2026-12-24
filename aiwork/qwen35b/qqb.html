@@ -412,8 +412,8 @@ const PUZZLES = [
     comps:[[[0,4],[0,2],[2,0],[4,2],[6,2],[6,4]]] },
   { id:"candle",    name:"蜡烛", diff:2, target:16, desc:"菱形烛火配蜡身，静物之美（源自经典图案）。",
     comps:[[[2,0],[0,0],[1,-1],[1,-7],[3,-7],[3,-1]],[[1,-8],[2,-9],[3,-8],[2,-7]]] },
-  { id:"rectangle", name:"长方形", diff:2, target:16, desc:"45° 斜置的长方形——轴对齐摆法拼不出，斜着才拼得出！",
-    comps:[[[4,0],[0,-4],[2,-6],[6,-2]]] },
+  { id:"rectangle", name:"长方形", diff:2, target:16, desc:"平放的长方形：部分板块要停在 45° 方位上才能铺满！",
+    comps:[[[5.656854,2.828427],[0,2.828427],[0,0],[5.656854,0]]] },
   { id:"boat",      name:"帆船", diff:2, target:16, desc:"扬帆的小船，船帆高耸，旗帜飘扬。",
     comps:[[[0,-2],[8,-2],[6,0],[2,0]],[[3,-3],[4,-4],[4,-6],[5,-5],[5,-3],[4,-2]]] },
   { id:"fish",      name:"鱼", diff:2, target:16, desc:"头朝右、尾分叉的鱼，摆出游动的姿态。",
@@ -428,14 +428,14 @@ const PUZZLES = [
 /* 求解器验证过的内置解答（键=关卡 id，值=七块摆位 {pi,rot,flip,x,y}） */
 const SOLUTIONS = {
   square: [{"pi":0,"rot":0,"flip":0,"x":0,"y":0},{"pi":1,"rot":0,"flip":0,"x":0,"y":0},{"pi":6,"rot":0,"flip":0,"x":0,"y":0},{"pi":5,"rot":0,"flip":0,"x":0,"y":0},{"pi":2,"rot":0,"flip":0,"x":0,"y":0},{"pi":3,"rot":0,"flip":0,"x":0,"y":0},{"pi":4,"rot":0,"flip":0,"x":0,"y":0}],
-  house_a: [{"pi":0,"rot":2,"flip":1,"x":0,"y":4},{"pi":1,"rot":1,"flip":0,"x":6,"y":2},{"pi":6,"rot":2,"flip":0,"x":4,"y":4},{"pi":2,"rot":0,"flip":0,"x":2,"y":0},{"pi":5,"rot":2,"flip":1,"x":0,"y":4},{"pi":3,"rot":1,"flip":1,"x":5,"y":3},{"pi":4,"rot":1,"flip":0,"x":5,"y":-1}],
-  candle: [{"pi":3,"rot":0,"flip":0,"x":0,"y":-4},{"pi":6,"rot":0,"flip":1,"x":5,"y":-3},{"pi":4,"rot":0,"flip":1,"x":5,"y":-3},{"pi":0,"rot":1,"flip":0,"x":3,"y":-5},{"pi":1,"rot":0,"flip":0,"x":1,"y":-7},{"pi":2,"rot":2,"flip":1,"x":-1,"y":-3},{"pi":5,"rot":0,"flip":0,"x":0,"y":-11}],
-  rectangle: [{"pi":0,"rot":1,"flip":0,"x":4,"y":-4},{"pi":1,"rot":0,"flip":0,"x":4,"y":-4},{"pi":2,"rot":2,"flip":1,"x":-2,"y":0},{"pi":3,"rot":1,"flip":0,"x":6,"y":-4},{"pi":5,"rot":0,"flip":0,"x":1,"y":-7},{"pi":6,"rot":1,"flip":1,"x":3,"y":-1},{"pi":4,"rot":1,"flip":0,"x":4,"y":-8}],
-  boat: [{"pi":0,"rot":0,"flip":0,"x":0,"y":-2},{"pi":1,"rot":1,"flip":1,"x":6,"y":0},{"pi":2,"rot":2,"flip":1,"x":2,"y":2},{"pi":3,"rot":1,"flip":0,"x":10,"y":-2},{"pi":4,"rot":1,"flip":1,"x":9,"y":1},{"pi":5,"rot":0,"flip":0,"x":2,"y":-6},{"pi":6,"rot":0,"flip":1,"x":8,"y":-6}],
-  fish: [{"pi":0,"rot":0,"flip":0,"x":0,"y":0},{"pi":1,"rot":1,"flip":1,"x":4,"y":4},{"pi":2,"rot":0,"flip":0,"x":0,"y":-2},{"pi":3,"rot":2,"flip":0,"x":4,"y":6},{"pi":6,"rot":0,"flip":1,"x":8,"y":0},{"pi":4,"rot":0,"flip":1,"x":8,"y":0},{"pi":5,"rot":0,"flip":0,"x":2,"y":0}],
-  duck: [{"pi":6,"rot":1,"flip":1,"x":4,"y":3},{"pi":0,"rot":2,"flip":0,"x":4,"y":-1},{"pi":2,"rot":1,"flip":1,"x":4,"y":1},{"pi":1,"rot":1,"flip":0,"x":6,"y":-3},{"pi":3,"rot":0,"flip":0,"x":0,"y":-7},{"pi":5,"rot":0,"flip":0,"x":3,"y":-7},{"pi":4,"rot":0,"flip":1,"x":9,"y":-6}],
-  cat: [{"pi":6,"rot":0,"flip":1,"x":4,"y":-3},{"pi":0,"rot":2,"flip":0,"x":5,"y":0},{"pi":1,"rot":0,"flip":1,"x":5,"y":-4},{"pi":2,"rot":0,"flip":1,"x":9,"y":-4},{"pi":5,"rot":0,"flip":0,"x":3,"y":-8},{"pi":3,"rot":2,"flip":0,"x":5,"y":-2},{"pi":4,"rot":1,"flip":1,"x":8,"y":-3}],
-  rabbit: [{"pi":3,"rot":0,"flip":0,"x":0,"y":-4},{"pi":0,"rot":2,"flip":0,"x":6,"y":0},{"pi":1,"rot":0,"flip":1,"x":6,"y":-4},{"pi":2,"rot":0,"flip":1,"x":10,"y":-4},{"pi":5,"rot":0,"flip":0,"x":4,"y":-8},{"pi":6,"rot":0,"flip":1,"x":9,"y":-9},{"pi":4,"rot":0,"flip":1,"x":9,"y":-9}],
+  house_a: [{"pi":0,"rot":4,"flip":1,"x":0,"y":4},{"pi":1,"rot":2,"flip":0,"x":6,"y":2},{"pi":6,"rot":4,"flip":0,"x":4,"y":4},{"pi":2,"rot":0,"flip":0,"x":2,"y":0},{"pi":5,"rot":4,"flip":1,"x":0,"y":4},{"pi":3,"rot":2,"flip":1,"x":5,"y":3},{"pi":4,"rot":2,"flip":0,"x":5,"y":-1}],
+  candle: [{"pi":3,"rot":0,"flip":0,"x":0,"y":-4},{"pi":6,"rot":0,"flip":1,"x":5,"y":-3},{"pi":4,"rot":0,"flip":1,"x":5,"y":-3},{"pi":0,"rot":2,"flip":0,"x":3,"y":-5},{"pi":1,"rot":0,"flip":0,"x":1,"y":-7},{"pi":2,"rot":4,"flip":1,"x":-1,"y":-3},{"pi":5,"rot":0,"flip":0,"x":0,"y":-11}],
+  rectangle: [{"pi":0,"rot":1,"flip":0,"x":2.828427,"y":0},{"pi":1,"rot":7,"flip":0,"x":2.828427,"y":0},{"pi":2,"rot":3,"flip":1,"x":1.414214,"y":7.071068},{"pi":3,"rot":1,"flip":0,"x":4.242641,"y":-1.414214},{"pi":5,"rot":7,"flip":0,"x":-1.414214,"y":0},{"pi":6,"rot":1,"flip":1,"x":4.242641,"y":2.828427},{"pi":4,"rot":1,"flip":0,"x":0,"y":-2.828427}],
+  boat: [{"pi":6,"rot":0,"flip":1,"x":8,"y":-6},{"pi":0,"rot":0,"flip":0,"x":0,"y":-2},{"pi":1,"rot":2,"flip":1,"x":6,"y":0},{"pi":2,"rot":4,"flip":1,"x":2,"y":2},{"pi":3,"rot":4,"flip":0,"x":8,"y":2},{"pi":4,"rot":0,"flip":1,"x":9,"y":-3},{"pi":5,"rot":0,"flip":0,"x":2,"y":-6}],
+  fish: [{"pi":0,"rot":0,"flip":0,"x":0,"y":0},{"pi":1,"rot":2,"flip":1,"x":4,"y":4},{"pi":2,"rot":0,"flip":0,"x":0,"y":-2},{"pi":3,"rot":4,"flip":0,"x":4,"y":6},{"pi":6,"rot":0,"flip":1,"x":8,"y":0},{"pi":4,"rot":0,"flip":1,"x":8,"y":0},{"pi":5,"rot":0,"flip":0,"x":2,"y":0}],
+  duck: [{"pi":6,"rot":2,"flip":1,"x":4,"y":3},{"pi":0,"rot":4,"flip":0,"x":4,"y":-1},{"pi":2,"rot":2,"flip":1,"x":4,"y":1},{"pi":1,"rot":2,"flip":0,"x":6,"y":-3},{"pi":3,"rot":0,"flip":0,"x":0,"y":-7},{"pi":5,"rot":0,"flip":0,"x":3,"y":-7},{"pi":4,"rot":0,"flip":1,"x":9,"y":-6}],
+  cat: [{"pi":6,"rot":0,"flip":1,"x":4,"y":-3},{"pi":0,"rot":4,"flip":0,"x":5,"y":0},{"pi":1,"rot":0,"flip":1,"x":5,"y":-4},{"pi":2,"rot":0,"flip":1,"x":9,"y":-4},{"pi":5,"rot":0,"flip":0,"x":3,"y":-8},{"pi":3,"rot":4,"flip":0,"x":5,"y":-2},{"pi":4,"rot":2,"flip":1,"x":8,"y":-3}],
+  rabbit: [{"pi":3,"rot":0,"flip":0,"x":0,"y":-4},{"pi":0,"rot":4,"flip":0,"x":6,"y":0},{"pi":1,"rot":0,"flip":1,"x":6,"y":-4},{"pi":2,"rot":0,"flip":1,"x":10,"y":-4},{"pi":5,"rot":0,"flip":0,"x":4,"y":-8},{"pi":6,"rot":0,"flip":1,"x":9,"y":-9},{"pi":4,"rot":0,"flip":1,"x":9,"y":-9}],
 };
 
 /* ---------- 全局状态 ---------- */
@@ -1147,10 +1147,10 @@ function applyAnswer(){
     // 把求解器的“绕原点旋转+平移”换算到“绕质心旋转”：p.x = dx + rot(c).x
     let lx=c.x, ly=c.y;
     if(a.flip) lx=-lx;
-    const s=Math.sin(Math.PI/2*a.rot), ct=Math.cos(Math.PI/2*a.rot);
+    const s=Math.sin(Math.PI/4*a.rot), ct=Math.cos(Math.PI/4*a.rot);
     const rx=lx*ct-ly*s, ry=lx*s+ly*ct;
     p.x=a.x+rx; p.y=a.y+ry;
-    p.rot=Math.PI/2*a.rot; p.flip=!!a.flip; p.sc=1; p.inTray=false; p.z=p.id;
+    p.rot=Math.PI/4*a.rot; p.flip=!!a.flip; p.sc=1; p.inTray=false; p.z=p.id;
   });
   sel=[];
   commitUndo(pre);
